@@ -259,7 +259,7 @@ impl Device {
 }
 
 pub fn store_path() -> PathBuf {
-    crate::updates::data_dir().with_file_name("proxy-scanner-devices.json")
+    crate::updates::data_dir().with_file_name("netlore-devices.json")
 }
 
 pub fn load() -> Vec<Device> {

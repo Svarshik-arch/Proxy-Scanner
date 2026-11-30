@@ -182,7 +182,7 @@ async fn connect(addr: SocketAddr, timeout: Duration) -> Option<(TcpStream, f64)
 
 fn http_request(host: &str) -> String {
     format!(
-        "GET / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: proxy-scanner\r\nAccept: */*\r\nConnection: close\r\n\r\n"
+        "GET / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: netlore\r\nAccept: */*\r\nConnection: close\r\n\r\n"
     )
 }
 
@@ -331,7 +331,7 @@ pub fn smb_negotiate() -> Vec<u8> {
     smb.extend_from_slice(&1u16.to_le_bytes()); // security mode: signing enabled
     smb.extend_from_slice(&[0; 2]);
     smb.extend_from_slice(&[0; 4]); // capabilities
-    smb.extend_from_slice(b"proxy-scanner\0\0\0"); // client guid
+    smb.extend_from_slice(b"netlore\0\0\0"); // client guid
     smb.extend_from_slice(&[0; 8]); // start time
     for d in dialects {
         smb.extend_from_slice(&d.to_le_bytes());

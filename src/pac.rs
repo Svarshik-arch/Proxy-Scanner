@@ -275,7 +275,7 @@ pub async fn fetch(source: &str, timeout: Duration) -> Result<String, String> {
     }
     let url = crate::probe::Url::parse(src)?;
     let req = format!(
-        "GET {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: proxy-scanner\r\nAccept: */*\r\nConnection: close\r\n\r\n",
+        "GET {} HTTP/1.1\r\nHost: {}\r\nUser-Agent: netlore\r\nAccept: */*\r\nConnection: close\r\n\r\n",
         url.path,
         url.host_header()
     );

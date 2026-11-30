@@ -78,7 +78,7 @@ impl Default for Config {
             resolve: String::new(),
             timeout_ms: 10_000,
             body_limit_kb: 512,
-            user_agent: concat!("proxy-scanner/", env!("CARGO_PKG_VERSION")).into(),
+            user_agent: concat!("netlore/", env!("CARGO_PKG_VERSION")).into(),
             repeat: 1,
         }
     }
@@ -787,7 +787,7 @@ mod tests {
         assert_eq!(hops[0].body_size, 10);
         assert!(hops[0].request.contains("X-Test: 1\r\n"));
         assert!(hops[0].request.contains("User-Agent: custom\r\n"));
-        assert!(!hops[0].request.contains("proxy-scanner/"));
+        assert!(!hops[0].request.contains("netlore/"));
     }
 
     #[tokio::test]

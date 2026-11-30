@@ -234,7 +234,7 @@ impl Smb {
         b.extend_from_slice(&1u16.to_le_bytes()); // signing enabled
         b.extend_from_slice(&[0, 0]);
         b.extend_from_slice(&0u32.to_le_bytes());
-        b.extend_from_slice(b"proxy-scanner-sm");
+        b.extend_from_slice(b"netlore-sm");
         b.extend_from_slice(&[0; 8]);
         for d in dialects {
             b.extend_from_slice(&d.to_le_bytes());

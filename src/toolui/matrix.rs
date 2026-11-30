@@ -133,7 +133,7 @@ impl Panel {
         ui.add_space(6.0);
         ui.separator();
         ui.strong("Проверка с других машин");
-        ui.weak("Запустите на другой машине ту же проверку и сохраните JSON (Экспорт), затем импортируйте его сюда.");
+        super::tip(ui, "Запустите на другой машине ту же проверку и сохраните JSON (Экспорт), затем импортируйте его сюда.");
         if ui.button("Импорт результатов…").clicked()
             && let Some(path) = rfd::FileDialog::new().add_filter("JSON", &["json"]).pick_file()
         {
@@ -158,7 +158,7 @@ impl Panel {
         ui.add_space(6.0);
         ui.separator();
         ui.strong("Слушатель на этой машине");
-        ui.weak("Чтобы проверить доступ сюда с другой машины: занятые порты отвечают меткой Proxy Scanner.");
+        super::tip(ui, "Чтобы проверить доступ сюда с другой машины: занятые порты отвечают меткой Netlore.");
         ui.horizontal(|ui| {
             ui.add(egui::TextEdit::singleline(&mut self.listen_ports).desired_width(160.0));
             if self.listener.is_some() {
@@ -204,7 +204,7 @@ impl Panel {
             if self.busy() {
                 ui.spinner();
             } else {
-                ui.weak("Впишите правила «узел:порт open|closed» и нажмите «Проверить отсюда». Расхождения с ожиданием будут выделены.");
+                super::tip(ui, "Впишите правила «узел:порт open|closed» и нажмите «Проверить отсюда». Расхождения с ожиданием будут выделены.");
             }
             return;
         }

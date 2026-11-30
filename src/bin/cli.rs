@@ -1,5 +1,6 @@
-//! Консольная версия Proxy Scanner: `proxy-scanner-cli <команда> …` (см. `help`).
+//! Консольная версия Netlore: `netlore-cli <команда> …` (см. `help`).
 
 fn main() {
-    std::process::exit(proxy_scanner::cli::main_from_env());
+    netlore::migrate::run();
+    std::process::exit(netlore::cli::main_from_env());
 }

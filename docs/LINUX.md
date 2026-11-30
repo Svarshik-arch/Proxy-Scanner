@@ -1,7 +1,7 @@
 # Запуск на Linux
 
-Готовые файлы — в папке [`release`](../release): `proxy-scanner`, `masscan` и скрипт запуска
-`proxy-scanner.sh`. Положите их в одну папку.
+Готовые файлы — в папке [`release`](../release): `netlore`, `masscan` и скрипт запуска
+`netlore.sh`. Положите их в одну папку.
 
 Требования: x86_64, glibc 2.35 или новее (Ubuntu 22.04+, Debian 12+, Astra Linux 1.8+,
 RHEL/Alma/Rocky 10 и т. п.), графический сеанс X11 или Wayland.
@@ -9,11 +9,11 @@ RHEL/Alma/Rocky 10 и т. п.), графический сеанс X11 или Way
 ## Быстрый запуск (скрипт)
 
 ```bash
-chmod +x proxy-scanner masscan proxy-scanner.sh
+chmod +x netlore masscan netlore.sh
 ```
 
 ```bash
-./proxy-scanner.sh
+./netlore.sh
 ```
 
 Скрипт сам выполняет все шаги, описанные ниже:
@@ -30,11 +30,11 @@ chmod +x proxy-scanner masscan proxy-scanner.sh
 
 | Команда | Что делает |
 |---|---|
-| `./proxy-scanner.sh` | запуск от root (по умолчанию) |
-| `./proxy-scanner.sh --caps` | интерфейс от обычного пользователя, права на «сырые» сокеты получает только `masscan` (`setcap`) — безопаснее |
-| `./proxy-scanner.sh --user` | обычный пользователь без прав для masscan (только TCP-connect) |
-| `./proxy-scanner.sh --no-install` | не устанавливать libpcap автоматически |
-| `./proxy-scanner.sh --renderer glow` | любые другие аргументы передаются программе (здесь — OpenGL вместо wgpu) |
+| `./netlore.sh` | запуск от root (по умолчанию) |
+| `./netlore.sh --caps` | интерфейс от обычного пользователя, права на «сырые» сокеты получает только `masscan` (`setcap`) — безопаснее |
+| `./netlore.sh --user` | обычный пользователь без прав для masscan (только TCP-connect) |
+| `./netlore.sh --no-install` | не устанавливать libpcap автоматически |
+| `./netlore.sh --renderer glow` | любые другие аргументы передаются программе (здесь — OpenGL вместо wgpu) |
 
 Если вы уже вошли в графический сеанс как root, скрипт просто запускает программу.
 
@@ -44,7 +44,7 @@ chmod +x proxy-scanner masscan proxy-scanner.sh
 (или `CAP_NET_RAW`). Режиму TCP-connect root не нужен.
 
 По умолчанию root не может открыть окно на экране вашего пользователя, поэтому
-`sudo ./proxy-scanner` падает с ошибкой вида «cannot open display». Порядок действий:
+`sudo ./netlore` падает с ошибкой вида «cannot open display». Порядок действий:
 
 1. Разрешить root доступ к экрану (от вашего пользователя, без sudo):
 
@@ -55,7 +55,7 @@ chmod +x proxy-scanner masscan proxy-scanner.sh
 2. Запустить программу с переменными экрана:
 
    ```bash
-   sudo --preserve-env=DISPLAY,XAUTHORITY ./proxy-scanner
+   sudo --preserve-env=DISPLAY,XAUTHORITY ./netlore
    ```
 
 3. После работы отозвать доступ:
@@ -76,7 +76,7 @@ sudo setcap cap_net_raw,cap_net_admin=eip ./masscan
 ```
 
 ```bash
-./proxy-scanner
+./netlore
 ```
 
 Индикатор в шапке покажет «обычный пользователь», но masscan запустится с нужными правами.
@@ -116,13 +116,13 @@ ulimit -n 65535
 ```
 
 ```bash
-./proxy-scanner
+./netlore
 ```
 
 ## Если окно не открывается
 
 - Запустите из терминала и посмотрите текст ошибки.
-- Проблемы с видеодрайвером: `./proxy-scanner.sh --renderer glow`.
+- Проблемы с видеодрайвером: `./netlore.sh --renderer glow`.
 - Ошибка «cannot open display» при запуске от root — не выполнен шаг с `xhost`
   или не переданы переменные `DISPLAY` / `XAUTHORITY`.
 

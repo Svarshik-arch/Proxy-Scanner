@@ -83,7 +83,7 @@ fn graphics_info(cc: &eframe::CreationContext<'_>) -> String {
 }
 
 fn renderer_file() -> std::path::PathBuf {
-    session::default_path().with_file_name("proxy-scanner-graphics.txt")
+    session::default_path().with_file_name("netlore-graphics.txt")
 }
 
 /// Графика, выбранная в меню «Вид»: `glow`, `wgpu` или нет выбора.
@@ -140,100 +140,106 @@ impl Mode {
     }
 }
 
-/// Группа разделов (верхний ряд вкладок).
+/// Группа разделов (заголовок в боковой навигации). Внутри режима каждый раздел
+/// входит ровно в одну группу — выбор инструмента никуда не «перескакивает».
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Group {
+    Find,
     Proxy,
-    Network,
-    Services,
-    Audit,
     Diagnose,
-    Overview,
-    Watch,
-    Monitor,
-    Threats,
-    Map,
-    Scenarios,
+    Security,
     Devices,
+    Scenarios,
+    Overview,
+    Changes,
+    Monitor,
+    Traffic,
+    Map,
+    Equipment,
+    Logs,
 }
 
 impl Group {
     fn all(mode: Mode) -> &'static [Group] {
         match mode {
-            Mode::Scanner => &[Group::Proxy, Group::Network, Group::Services, Group::Devices, Group::Audit, Group::Diagnose],
-            Mode::Control => &[Group::Overview, Group::Watch, Group::Monitor, Group::Threats, Group::Map, Group::Devices, Group::Scenarios],
+            Mode::Scanner => &[Group::Find, Group::Diagnose, Group::Proxy, Group::Security, Group::Devices, Group::Scenarios],
+            Mode::Control => &[Group::Overview, Group::Changes, Group::Monitor, Group::Traffic, Group::Map, Group::Equipment, Group::Logs, Group::Scenarios],
         }
     }
 
     fn title(self) -> &'static str {
         match self {
-            Group::Proxy => "Прокси",
-            Group::Network => "Сеть",
-            Group::Services => "Службы",
-            Group::Audit => "Аудит",
-            Group::Diagnose => "Диагностика",
-            Group::Overview => "Обзор",
-            Group::Watch => "Наблюдение",
-            Group::Monitor => "Мониторинг",
-            Group::Threats => "Угрозы",
-            Group::Map => "Карта",
-            Group::Scenarios => "Сценарии",
-            Group::Devices => "Устройства",
+            Group::Find => "🔎 Что есть в сети",
+            Group::Proxy => "🌐 Прокси",
+            Group::Diagnose => "🩺 Диагностика",
+            Group::Security => "🛡 Безопасность",
+            Group::Devices | Group::Equipment => "🖧 Оборудование",
+            Group::Scenarios => "▶ Сценарии",
+            Group::Overview => "📊 Обзор",
+            Group::Changes => "🔁 Изменения",
+            Group::Monitor => "📈 Мониторинг",
+            Group::Traffic => "🚦 Трафик и угрозы",
+            Group::Map => "🗺 Карта",
+            Group::Logs => "📜 Журналы",
         }
     }
 
     fn hint(self) -> &'static str {
         match self {
+            Group::Find => "Какие устройства и службы есть в сети: узлы, сервисы, общие папки, карта",
             Group::Proxy => "Поиск и проверка прокси, проверка адресов через прокси, обход прокси, PAC/WPAD",
-            Group::Network => "Эта машина, трассировка, узлы, доступность портов, трафик, карта, коммутаторы",
-            Group::Services => "DNS, HTTP, сервисы и версии, TLS, домен AD, общие ресурсы",
-            Group::Audit => "Небезопасные настройки, сертификаты, сравнение с прошлой проверкой",
-            Group::Diagnose => "Почему не открывается сайт; сценарии из нескольких проверок",
-            Group::Overview => Tool::Overview.hint(),
-            Group::Watch => "Изменения в сети по расписанию и сравнение с прошлыми проверками",
-            Group::Monitor => "Проверки по расписанию и сроки сертификатов",
-            Group::Threats => "Атаки и посторонние устройства в сегменте; захват трафика; NetFlow и sFlow",
-            Group::Map => "Живая карта сети и коммутаторы",
+            Group::Diagnose => "Что-то не работает: сайт, связь, DNS, сертификат, домен, порты, скорость",
+            Group::Security => "Небезопасные настройки, сроки сертификатов, что изменилось с прошлой проверки",
+            Group::Devices => "Коммутаторы и маршрутизаторы: терминал, команды на много устройств, копии конфигураций, серверы TFTP/Syslog",
+            Group::Equipment => "Терминал, команды на много устройств, резервные копии конфигураций",
             Group::Scenarios => Tool::Playbooks.hint(),
-            Group::Devices => "Коммутаторы и маршрутизаторы: терминал SSH/Telnet/COM, команды на много устройств, резервные копии конфигураций",
+            Group::Overview => Tool::Overview.hint(),
+            Group::Changes => "Новые и пропавшие узлы, учёт адресов, сравнение с прошлыми проверками",
+            Group::Monitor => "Проверки по расписанию, загрузка портов, сроки сертификатов",
+            Group::Traffic => "Атаки и посторонние устройства, захват трафика, NetFlow — кто занимает канал",
+            Group::Map => "Живая карта сети, схема L2, где какой MAC",
+            Group::Logs => "Приём Syslog и SNMP-уведомлений с оборудования; TFTP и HTTP для файлов",
         }
     }
 
     fn sections(self) -> &'static [Section] {
+        use Tool::*;
         match self {
-            Group::Proxy => &[Section::Proxies, Section::Tool(Tool::UrlCheck), Section::Egress, Section::Pac],
-            Group::Network => &[
-                Section::Tool(Tool::Host),
-                Section::Tool(Tool::Mtr),
-                Section::Tool(Tool::Discovery),
-                Section::Tool(Tool::Matrix),
-                Section::Tool(Tool::Capture),
-                Section::Tool(Tool::Map),
-                Section::Tool(Tool::Switches),
-                Section::Tool(Tool::Ipam),
-                Section::Tool(Tool::Speed),
+            Group::Find => &[Section::Tool(Discovery), Section::Tool(Services), Section::Tool(Shares), Section::Tool(Map)],
+            Group::Proxy => &[Section::Proxies, Section::Tool(UrlCheck), Section::Egress, Section::Pac],
+            Group::Diagnose => &[
+                Section::Tool(SiteCheck),
+                Section::Tool(Mtr),
+                Section::Tool(Dns),
+                Section::Tool(Http),
+                Section::Tool(Tls),
+                Section::Tool(Ad),
+                Section::Tool(Matrix),
+                Section::Tool(Speed),
+                Section::Tool(Capture),
+                Section::Tool(Host),
             ],
-            Group::Services => &[
-                Section::Tool(Tool::Dns),
-                Section::Tool(Tool::Http),
-                Section::Tool(Tool::Services),
-                Section::Tool(Tool::Tls),
-                Section::Tool(Tool::Ad),
-                Section::Tool(Tool::Shares),
+            Group::Security => &[Section::Tool(Audit), Section::Tool(Certs), Section::Tool(Compare)],
+            Group::Devices => &[
+                Section::Tool(Terminal),
+                Section::Tool(Commands),
+                Section::Tool(Configs),
+                Section::Tool(Switches),
+                Section::Tool(Topology),
+                Section::Tool(Servers),
             ],
-            Group::Audit => &[Section::Tool(Tool::Audit), Section::Tool(Tool::Certs), Section::Tool(Tool::Compare)],
-            Group::Diagnose => &[Section::Tool(Tool::SiteCheck), Section::Tool(Tool::Playbooks)],
-            Group::Overview => &[Section::Tool(Tool::Overview)],
-            Group::Watch => &[Section::Tool(Tool::Watch), Section::Tool(Tool::Ipam), Section::Tool(Tool::Compare)],
-            Group::Monitor => &[Section::Tool(Tool::Monitor), Section::Tool(Tool::Interfaces), Section::Tool(Tool::Servers), Section::Tool(Tool::Certs)],
-            Group::Threats => &[Section::Tool(Tool::Threats), Section::Tool(Tool::Capture), Section::Tool(Tool::Flows)],
-            Group::Map => &[Section::Tool(Tool::Map), Section::Tool(Tool::Topology), Section::Tool(Tool::Switches)],
-            Group::Scenarios => &[Section::Tool(Tool::Playbooks)],
-            Group::Devices => &[Section::Tool(Tool::Terminal), Section::Tool(Tool::Commands), Section::Tool(Tool::Configs), Section::Tool(Tool::Interfaces), Section::Tool(Tool::Topology), Section::Tool(Tool::Servers), Section::Tool(Tool::Flows)],
+            Group::Scenarios => &[Section::Tool(Playbooks)],
+            Group::Overview => &[Section::Tool(Overview)],
+            Group::Changes => &[Section::Tool(Watch), Section::Tool(Ipam), Section::Tool(Compare)],
+            Group::Monitor => &[Section::Tool(Monitor), Section::Tool(Interfaces), Section::Tool(Certs)],
+            Group::Traffic => &[Section::Tool(Threats), Section::Tool(Capture), Section::Tool(Flows)],
+            Group::Map => &[Section::Tool(Map), Section::Tool(Topology), Section::Tool(Switches)],
+            Group::Equipment => &[Section::Tool(Terminal), Section::Tool(Commands), Section::Tool(Configs)],
+            Group::Logs => &[Section::Tool(Servers)],
         }
     }
 
-    /// Группа раздела в режиме (раздел может быть в группах обоих режимов).
+    /// Группа раздела в режиме.
     fn of(s: Section, mode: Mode) -> Group {
         Group::all(mode)
             .iter()
@@ -245,6 +251,50 @@ impl Group {
     /// Есть ли раздел в режиме.
     fn has(s: Section, mode: Mode) -> bool {
         Group::all(mode).iter().any(|g| g.sections().contains(&s))
+    }
+}
+
+/// Короткая подпись под пунктом навигации (когда подсказки включены).
+fn nav_hint(s: Section) -> &'static str {
+    use Tool::*;
+    match s {
+        Section::Proxies => "найти прокси и проверить их",
+        Section::Egress => "можно ли выйти мимо прокси",
+        Section::Pac => "настройки прокси в системе",
+        Section::Tool(t) => match t {
+            Host => "адреса, маршруты, соединения этого ПК",
+            Mtr => "где теряются пакеты по пути",
+            Discovery => "кто есть в подсети",
+            Dns => "что отвечает DNS",
+            Http => "запрос к сайту по шагам",
+            Services => "какие программы на портах",
+            Tls => "сертификат и шифры",
+            Ad => "почему не входит в домен",
+            Audit => "опасные настройки в сети",
+            Monitor => "проверки по расписанию",
+            Matrix => "открыты ли нужные порты",
+            Certs => "когда истекают сертификаты",
+            Compare => "что изменилось с прошлого раза",
+            UrlCheck => "какие сайты пропускает прокси",
+            Shares => "общие папки и доступ к ним",
+            Map => "схема сети из найденного",
+            Capture => "что передаётся по сети",
+            SiteCheck => "начните отсюда, если «не работает»",
+            Watch => "новые и пропавшие устройства",
+            Threats => "атаки и чужие устройства",
+            Switches => "в каком порту какой MAC",
+            Playbooks => "несколько проверок одной кнопкой",
+            Overview => "всё важное на одном экране",
+            Ipam => "занятые и свободные адреса",
+            Terminal => "SSH, Telnet, COM-порт",
+            Commands => "команда сразу на много устройств",
+            Configs => "копии и проверка конфигураций",
+            Interfaces => "загрузка и ошибки портов",
+            Topology => "кто в какой порт подключён",
+            Servers => "TFTP, Syslog, SNMP-трапы",
+            Flows => "кто занимает канал (NetFlow)",
+            Speed => "скорость между двумя ПК",
+        },
     }
 }
 
@@ -324,6 +374,10 @@ struct ViewPrefs {
     open_projects: Vec<String>,
     /// Обновлять базы через интернет автоматически (раз в неделю, если он есть).
     auto_update: bool,
+    /// Показывать подсказки: подписи в навигации, описания вкладок, пояснения.
+    hints: bool,
+    /// Боковая навигация открыта.
+    nav_open: bool,
 }
 
 impl Default for ViewPrefs {
@@ -345,6 +399,8 @@ impl Default for ViewPrefs {
             mode_sections: Vec::new(),
             open_projects: Vec::new(),
             auto_update: true,
+            hints: true,
+            nav_open: true,
         }
     }
 }
@@ -401,6 +457,8 @@ pub struct App {
     view: ViewPrefs,
     graph: GraphView,
     compact_tab: CompactTab,
+    /// Узкое окно: навигация вкладками вместо боковой панели.
+    compact_layout: bool,
     last_compact: Option<bool>,
     selected: Option<(Ipv4Addr, u16)>,
     is_admin: bool,
@@ -501,6 +559,7 @@ impl App {
             view,
             graph: GraphView::default(),
             compact_tab: CompactTab::Settings,
+            compact_layout: false,
             last_compact: None,
             selected: None,
             is_admin: util::is_admin(),
@@ -531,7 +590,7 @@ impl App {
             app.push_log(s.clone());
         }
         // Проверка в CI: записать, через что идёт вывод, и закрыть окно после первого кадра.
-        if let Ok(path) = std::env::var("PROXY_SCANNER_GRAPHICS_REPORT") {
+        if let Ok(path) = std::env::var("NETLORE_GRAPHICS_REPORT") {
             let _ = std::fs::write(path, &graphics);
             app.close_after_first_frame = true;
         }
@@ -542,8 +601,8 @@ impl App {
                 Err(e) => app.push_log(format!("сессия: {e}")),
             }
         }
-        // Открыть вкладку при запуске: PROXY_SCANNER_OPEN=mtr | proxies | egress | pac | graph.
-        if let Ok(v) = std::env::var("PROXY_SCANNER_OPEN") {
+        // Открыть вкладку при запуске: NETLORE_OPEN=mtr | proxies | egress | pac | graph.
+        if let Ok(v) = std::env::var("NETLORE_OPEN") {
             match v.as_str() {
                 "proxies" => app.goto(Section::Proxies),
                 "graph" => {
@@ -757,7 +816,7 @@ impl App {
         let Some(path) = rfd::FileDialog::new()
             .set_title("Сохранить сессию")
             .set_file_name(session::FILE_NAME)
-            .add_filter("Сессия Proxy Scanner", &["json"])
+            .add_filter("Сессия Netlore", &["json"])
             .save_file()
         else {
             return;
@@ -775,7 +834,7 @@ impl App {
         }
         let Some(path) = rfd::FileDialog::new()
             .set_title("Открыть сессию")
-            .add_filter("Сессия Proxy Scanner", &["json"])
+            .add_filter("Сессия Netlore", &["json"])
             .pick_file()
         else {
             return;
@@ -1720,13 +1779,13 @@ impl App {
     fn ui_top(&mut self, ui: &mut egui::Ui, compact: bool, narrow: bool) {
         ui.horizontal_wrapped(|ui| {
             if !compact {
-                ui.toggle_value(&mut self.view.settings_open, "☰")
-                    .on_hover_text("Показать или скрыть панель параметров");
+                ui.toggle_value(&mut self.view.nav_open, "☰")
+                    .on_hover_text("Показать или скрыть список инструментов слева");
             }
             if narrow {
-                ui.strong("Proxy Scanner");
+                ui.strong("Netlore");
             } else {
-                ui.heading("Proxy Scanner");
+                ui.heading("Netlore");
             }
             ui.separator();
             self.ui_mode_switch(ui, narrow);
@@ -1962,7 +2021,7 @@ impl App {
 
     /// Сводный отчёт HTML по текущей сессии.
     fn save_report(&mut self) {
-        let name = format!("proxy-scanner-report-{}.html", session::computer_name());
+        let name = format!("netlore-report-{}.html", session::computer_name());
         let Some(path) = rfd::FileDialog::new().add_filter("HTML", &["html"]).set_file_name(name).save_file() else {
             return;
         };
@@ -2052,6 +2111,16 @@ impl App {
 
     fn menu_view(&mut self, ui: &mut egui::Ui) {
         ui.menu_button("Вид", |ui| {
+            ui.checkbox(&mut self.view.hints, "Подсказки")
+                .on_hover_text("Подписи в списке инструментов, описания вкладок и пояснения под полями");
+            ui.checkbox(&mut self.view.nav_open, "Список инструментов слева");
+            ui.checkbox(&mut self.view.settings_open, "Панель параметров");
+            if ui.button("Вернуть скрытые описания вкладок").clicked() {
+                self.view.hidden_intros.clear();
+                self.view.hints = true;
+                ui.close();
+            }
+            ui.separator();
             ui.label("Масштаб интерфейса");
             let mut zoom = ui.ctx().zoom_factor();
             ui.horizontal(|ui| {
@@ -2718,6 +2787,8 @@ impl App {
         let intro_key = section_key(self.view.section);
         let intro_hidden = self.view.hidden_intros.contains(&intro_key);
         let mut show_intro = false;
+        // В узком окне — вкладки; в обычном — боковая навигация (ui_nav).
+        if self.compact_layout {
         // Разделы.
         ui.horizontal_wrapped(|ui| {
             for &g in Group::all(mode) {
@@ -2730,8 +2801,8 @@ impl App {
                 let alert = match g {
                     Group::Proxy => self.egress_items.iter().any(|i| i.status.is_leak()),
                     Group::Monitor => self.bench.badge(Tool::Monitor).is_some_and(|b| b.starts_with('⚠')),
-                    Group::Watch => self.bench.badge(Tool::Watch).is_some_and(|b| b.starts_with('⚠')),
-                    Group::Threats => self.bench.badge(Tool::Threats).is_some_and(|b| b.starts_with('⚠')),
+                    Group::Changes => self.bench.badge(Tool::Watch).is_some_and(|b| b.starts_with('⚠')),
+                    Group::Traffic => self.bench.badge(Tool::Threats).is_some_and(|b| b.starts_with('⚠')),
                     _ => false,
                 };
                 if alert {
@@ -2789,11 +2860,26 @@ impl App {
                 }
             });
         }
+        } else {
+            // Заголовок раздела: где я и что здесь делают.
+            let (title, hint) = section_title(self.view.section);
+            ui.horizontal(|ui| {
+                ui.weak(format!("{} ›", current.title()));
+                ui.strong(title);
+                if self.view.hints && intro_hidden && ui.small_button("?").on_hover_text("Показать описание вкладки").clicked() {
+                    show_intro = true;
+                }
+            });
+            if self.view.hints {
+                ui.weak(hint);
+            }
+        }
         if show_intro {
             self.view.hidden_intros.retain(|k| *k != intro_key);
         }
         // Предисловие: что можно делать на этой вкладке.
-        if section_key(self.view.section) == intro_key
+        if self.view.hints
+            && section_key(self.view.section) == intro_key
             && !self.view.hidden_intros.contains(&intro_key)
             && let Some((summary, points)) = crate::intro::intro(&intro_key)
         {
@@ -2810,6 +2896,14 @@ impl App {
                 });
                 for p in points {
                     ui.add(egui::Label::new(RichText::new(format!("• {p}")).weak()).wrap());
+                }
+                let steps = crate::intro::steps(&intro_key);
+                if !steps.is_empty() {
+                    ui.add_space(4.0);
+                    ui.label(RichText::new("Как начать").strong().color(GREEN));
+                    for (i, st) in steps.iter().enumerate() {
+                        ui.add(egui::Label::new(format!("{}. {st}", i + 1)).wrap());
+                    }
                 }
             });
             if hide {
@@ -2891,6 +2985,121 @@ impl App {
     }
 
     /// Левая панель: параметры прокси-сканера или выбранного инструмента.
+    /// Боковая навигация: группы «что хочу сделать» и инструменты в них.
+    fn ui_nav(&mut self, ui: &mut egui::Ui) {
+        let mode = self.view.mode;
+        let hints = self.view.hints;
+        if !Group::has(self.view.section, mode) {
+            self.view.section = Group::all(mode)[0].sections()[0];
+        }
+        ui.add_space(4.0);
+        if hints {
+            egui::Frame::group(ui.style()).inner_margin(egui::Margin::symmetric(8, 6)).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(RichText::new(if mode == Mode::Scanner { "Режим «Сканер» — разовые проверки" } else { "Режим «Контроль» — постоянное наблюдение" }).strong());
+                let tips: &[&str] = if mode == Mode::Scanner {
+                    &[
+                        "1. Выберите инструмент в списке ниже.",
+                        "2. Слева от результатов — его параметры: впишите адреса и нажмите кнопку запуска.",
+                        "3. Справа появятся результаты и выводы: что не так и что сделать.",
+                        "Не знаете, с чего начать? «Диагностика → Почему не открывается» или «Что есть в сети → Узлы».",
+                        "Подсказки скрываются флажком внизу списка или в меню «Вид».",
+                    ]
+                } else {
+                    &[
+                        "Здесь то, что работает постоянно: наблюдение, мониторинг, журналы.",
+                        "«Обзор» собирает всё важное на одном экране.",
+                        "Красный цвет в списке — что-то требует внимания.",
+                        "Подсказки скрываются флажком внизу списка или в меню «Вид».",
+                    ]
+                };
+                for t in tips {
+                    ui.add(egui::Label::new(RichText::new(*t).size(12.0).weak()).wrap());
+                }
+            });
+            ui.add_space(4.0);
+        }
+        let mut pick = None;
+        for &g in Group::all(mode) {
+            let alert = match g {
+                Group::Proxy => self.egress_items.iter().any(|i| i.status.is_leak()),
+                Group::Monitor => self.bench.badge(Tool::Monitor).is_some_and(|b| b.starts_with('⚠')),
+                Group::Changes => self.bench.badge(Tool::Watch).is_some_and(|b| b.starts_with('⚠')),
+                Group::Traffic => self.bench.badge(Tool::Threats).is_some_and(|b| b.starts_with('⚠')),
+                _ => false,
+            };
+            ui.add_space(6.0);
+            let mut head = RichText::new(g.title()).strong();
+            if alert {
+                head = head.color(RED);
+            }
+            ui.label(head).on_hover_text(g.hint());
+            for &sec in g.sections() {
+                let (title, hint) = section_title(sec);
+                let mut badge = String::new();
+                let mut color = None;
+                let mut busy = false;
+                match sec {
+                    Section::Tool(t) => {
+                        if let Some(b) = self.bench.badge(t) {
+                            if b.starts_with('⚠') || b == "✖" {
+                                color = Some(RED);
+                            }
+                            badge = b;
+                        }
+                        busy = self.bench.busy(t);
+                    }
+                    Section::Proxies => {
+                        if !self.rows.is_empty() {
+                            badge = self.rows.len().to_string();
+                        }
+                        busy = self.busy();
+                    }
+                    Section::Egress => {
+                        let leaks = self.egress_items.iter().filter(|i| i.status.is_leak()).count();
+                        if leaks > 0 {
+                            badge = format!("⚠{leaks}");
+                            color = Some(RED);
+                        }
+                    }
+                    _ => {}
+                }
+                if busy {
+                    badge = format!("⏳ {badge}");
+                }
+                let mut name = RichText::new(title);
+                let mut right = RichText::new(badge).weak();
+                if let Some(c) = color {
+                    name = name.color(c);
+                    right = right.color(c);
+                }
+                let selected = self.view.section == sec;
+                let r = ui
+                    .add(egui::Button::selectable(selected, name).right_text(right).frame_when_inactive(false).min_size(egui::vec2(ui.available_width(), 22.0)))
+                    .on_hover_text(hint);
+                if r.clicked() {
+                    pick = Some(sec);
+                }
+                if hints {
+                    ui.horizontal(|ui| {
+                        ui.add_space(8.0);
+                        ui.add(egui::Label::new(RichText::new(nav_hint(sec)).size(11.5).weak()).wrap());
+                    });
+                    ui.add_space(2.0);
+                }
+            }
+        }
+        if let Some(sec) = pick {
+            self.view.section = sec;
+            if self.compact_layout {
+                self.compact_tab = CompactTab::Settings;
+            }
+        }
+        ui.add_space(10.0);
+        ui.separator();
+        ui.checkbox(&mut self.view.hints, "Подсказки").on_hover_text("Скрыть или показать подписи, описания вкладок и пояснения (также «Вид → Подсказки»)");
+    }
+
     fn ui_left(&mut self, ui: &mut egui::Ui) {
         match self.view.section {
             Section::Tool(t) => {
@@ -3459,7 +3668,7 @@ impl App {
                             text.push_str(" ✔");
                         }
                         ui.colored_label(color, RichText::new(text).strong())
-                            .on_hover_text(if i.confirmed { "ответил слушатель Proxy Scanner" } else { "" });
+                            .on_hover_text(if i.confirmed { "ответил слушатель Netlore" } else { "" });
                         ui.label(i.rtt_ms.map(|v| v.to_string()).unwrap_or_default());
                         ui.add(egui::Label::new(&i.detail).wrap());
                         ui.end_row();
@@ -3473,7 +3682,7 @@ impl App {
                 .default_open(self.listener.is_some())
                 .show(ui, |ui| {
                     ui.label(
-                        "Запустите Proxy Scanner на машине за пределами проверяемого сегмента \
+                        "Запустите Netlore на машине за пределами проверяемого сегмента \
                          (другой сегмент, DMZ) и включите слушатель: он займёт порты из поля \
                          «TCP-порты» и будет отвечать меткой. На проверяемой станции укажите адрес \
                          этой машины в поле «Тестовый узел» — «✔» в результатах подтвердит, что \
@@ -4065,6 +4274,7 @@ impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let full = ui.max_rect();
         let compact = full.width() < COMPACT_WIDTH;
+        self.compact_layout = compact;
         let narrow = full.width() < NARROW_WIDTH;
         if self.last_compact != Some(compact) {
             if compact {
@@ -4087,6 +4297,8 @@ impl eframe::App for App {
             self.status = m.clone();
             self.push_log(m);
         }
+        let hints = self.view.hints;
+        ui.ctx().data_mut(|d| d.insert_temp(egui::Id::NULL.with("netlore_hints"), hints));
         let selected = if self.view.section == Section::Proxies { self.selected } else { None };
 
         egui::Panel::top("top").show(ui, |ui| {
@@ -4124,6 +4336,17 @@ impl eframe::App for App {
         }
 
         let mut settings_w = 0.0;
+        if self.view.nav_open {
+            let r = egui::Panel::left("nav")
+                .resizable(true)
+                .default_size(250.0)
+                .min_size(190.0)
+                .max_size(380.0)
+                .show(ui, |ui| {
+                    egui::ScrollArea::vertical().id_salt("nav_scroll").auto_shrink([false, false]).show(ui, |ui| self.ui_nav(ui));
+                });
+            settings_w += r.response.rect.width();
+        }
         if self.view.settings_open {
             let r = egui::Panel::left("settings")
                 .resizable(true)
@@ -4131,7 +4354,7 @@ impl eframe::App for App {
                 .min_size(270.0)
                 .max_size((full.width() * 0.45).max(280.0))
                 .show(ui, |ui| settings_scroll(self, ui));
-            settings_w = r.response.rect.width();
+            settings_w += r.response.rect.width();
         }
         if let Some(key) = selected {
             let details_w = 380.0;

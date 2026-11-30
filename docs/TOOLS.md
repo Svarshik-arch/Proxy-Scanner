@@ -170,8 +170,8 @@ tls  portal.corp.local:443 warn_days=30
 
 Результат по каждому правилу: открыт / отказ (RST) / нет ответа и «как ожидалось» или
 **расхождение**. Чтобы проверить доступ к машине, где порт ещё никто не слушает,
-запустите на ней встроенный слушатель (кнопка «Слушать» или `proxy-scanner-cli listen 443,1433`):
-ответ придёт с меткой Proxy Scanner и именем машины. Результаты с других машин
+запустите на ней встроенный слушатель (кнопка «Слушать» или `netlore-cli listen 443,1433`):
+ответ придёт с меткой Netlore и именем машины. Результаты с других машин
 (Экспорт → JSON) импортируются и показываются вместе, с колонкой «Откуда».
 
 ## Трафик (захват и прослушивание)
@@ -286,7 +286,7 @@ SNMPv2c GETBULK: sysName, dot1dBasePortIfIndex, ifName/ifDescr, ifAlias, dot1qTp
 JSON: `name`, `description`, `steps` (`tool`, `title`, `preset`, `set`). Инструменты:
 discovery, services, audit, tls, shares, ad, dns, mtr, matrix, urlcheck, sitecheck, snmp.
 Подстановки: `{subnet}`, `{hosts}`, `{tls_hosts}`, `{smb_hosts}`, `{dns_servers}`; шаг с
-пустой подстановкой пропускается. Свои сценарии — в папке `proxy-scanner-playbooks` рядом с
+пустой подстановкой пропускается. Свои сценарии — в папке `netlore-playbooks` рядом с
 программой. CLI: `playbook list`, `playbook файл.json -o отчёт.html` (или `.json` — сессия).
 
 ## Калькулятор подсетей и Wake-on-LAN
@@ -330,8 +330,8 @@ Exim (CVE-2019-10149), Samba (CVE-2017-7494), IIS 6.0 (CVE-2017-7269), PHP 8.1.0
 
 «Сценарии» → «По расписанию с отчётом на почту»: сценарий, расписание (день / неделя / N
 часов), почта (SMTP-релей, отправитель, получатели), сколько прогонов хранить. «Установить» —
-задание Планировщика Windows от имени SYSTEM или `proxy-scanner-playbook.timer`; настройки —
-`proxy-scanner-schedule.json`, история и отчёты — папка `proxy-scanner-history` рядом с
+задание Планировщика Windows от имени SYSTEM или `netlore-playbook.timer`; настройки —
+`netlore-schedule.json`, история и отчёты — папка `netlore-history` рядом с
 программой. Каждый отчёт начинается с блока «Что изменилось с прошлого прогона».
 CLI: `scheduled [--config файл]`.
 
@@ -341,7 +341,7 @@ CLI: `scheduled [--config файл]`.
 (`standards-oui.ieee.org/oui/oui.csv`, имена производителей сокращаются: без «Inc», «Co., Ltd»,
 «Technologies»…), база уязвимостей проекта (`data/cve.json` в репозитории; применяется, если
 её версия новее встроенной), последний выпуск на GitHub (номер сборки). Файлы —
-`proxy-scanner-data/oui.deflate`, `cve.json`, `meta.json` рядом с программой. Автоматически —
+`netlore-data/oui.deflate`, `cve.json`, `meta.json` рядом с программой. Автоматически —
 раз в неделю при запуске (выключается в меню или пресетом «Закрытый контур»). Сначала
 напрямую, затем через системный прокси / PAC; без интернета молча пропускается.
 
@@ -356,7 +356,7 @@ CLI: `scheduled [--config файл]`.
 и файл журнала: сообщения о сбое и восстановлении. «Работа без окна → Установить»
 сохраняет проверки и запускает мониторинг при старте системы: в Windows — задание
 Планировщика от имени SYSTEM, в Linux — служба systemd. Из командной строки:
-`service install --config proxy-scanner-monitor.json`, `service status`, `service uninstall`.
+`service install --config netlore-monitor.json`, `service status`, `service uninstall`.
 
 ## Графика
 
@@ -389,7 +389,7 @@ CLI: `scheduled [--config файл]`.
 * «💾 Сохранить текущие настройки…» — свой пресет; цели (адреса, имена, URL) можно
   сохранить или нет; сетевые параметры машины и пароли не сохраняются никогда;
 * импорт и экспорт — перенос пресетов между ПК и коллегами;
-* свои пресеты хранятся в `proxy-scanner-presets.json` рядом с программой (или там же,
+* свои пресеты хранятся в `netlore-presets.json` рядом с программой (или там же,
   где файл сессии).
 
 Меню **«Контур ▾»** в шапке применяет общий пресет сразу ко всем инструментам:
@@ -404,13 +404,13 @@ CLI: `scheduled [--config файл]`.
 
 Те же инструменты без окна — для скриптов, планировщика и удалённых сессий.
 
-* Windows: `proxy-scanner-cli.exe` (консольная версия). Основная программа тоже
-  принимает команды (`proxy-scanner.exe dns …`), но вывод в консоль у оконной
-  программы ненадёжен — используйте `-o файл` или `proxy-scanner-cli.exe`.
-* Linux: `proxy-scanner-cli` или `proxy-scanner <команда>`.
+* Windows: `netlore-cli.exe` (консольная версия). Основная программа тоже
+  принимает команды (`netlore.exe dns …`), но вывод в консоль у оконной
+  программы ненадёжен — используйте `-o файл` или `netlore-cli.exe`.
+* Linux: `netlore-cli` или `netlore <команда>`.
 
 ```text
-proxy-scanner-cli <команда> [цели…] [--preset ИМЯ]… [--set поле=значение]… [--json] [-o файл]
+netlore-cli <команда> [цели…] [--preset ИМЯ]… [--set поле=значение]… [--json] [-o файл]
 ```
 
 | Команда | Что делает |
@@ -443,55 +443,55 @@ proxy-scanner-cli <команда> [цели…] [--preset ИМЯ]… [--set п�
 
 Пресеты применяются по порядку, затем `--config файл.json`, затем цели из командной
 строки, затем `--set`. Пароль прокси для `http`, `proxy` и `urls` — в переменной окружения
-`PROXY_SCANNER_PROXY_PASSWORD`, пароль для `shares` — в `PROXY_SCANNER_PASSWORD` (в командной строке его не видно другим пользователям).
+`NETLORE_PROXY_PASSWORD`, пароль для `shares` — в `NETLORE_PASSWORD` (в командной строке его не видно другим пользователям).
 Ctrl+C останавливает работу и выводит то, что уже получено.
 
 Примеры:
 
 ```bash
-proxy-scanner-cli dns example.com MX TXT @8.8.8.8 @tls://1.1.1.1
+netlore-cli dns example.com MX TXT @8.8.8.8 @tls://1.1.1.1
 ```
 
 ```bash
-proxy-scanner-cli dns "_ldap._tcp.dc._msdcs.{domain}" SRV
+netlore-cli dns "_ldap._tcp.dc._msdcs.{domain}" SRV
 ```
 
 ```bash
-proxy-scanner-cli mtr 10.10.0.1 --preset "Поиск MTU (VPN, туннели)"
+netlore-cli mtr 10.10.0.1 --preset "Поиск MTU (VPN, туннели)"
 ```
 
 ```bash
-proxy-scanner-cli ping 10.0.0.5 --set cycles=20
+netlore-cli ping 10.0.0.5 --set cycles=20
 ```
 
 ```bash
-proxy-scanner-cli http https://portal.corp.local/ --set proxy_mode=Manual --set proxy=10.0.0.10:3128
+netlore-cli http https://portal.corp.local/ --set proxy_mode=Manual --set proxy=10.0.0.10:3128
 ```
 
 ```bash
-proxy-scanner-cli services 10.0.0.0/24 --preset "Windows и AD" --json -o ad.json
+netlore-cli services 10.0.0.0/24 --preset "Windows и AD" --json -o ad.json
 ```
 
 ```bash
-proxy-scanner-cli tls 10.0.0.0/24 -p 443,8443 --preset "Только сертификаты" --preset "Закрытый контур"
+netlore-cli tls 10.0.0.0/24 -p 443,8443 --preset "Только сертификаты" --preset "Закрытый контур"
 ```
 
 ```bash
-proxy-scanner-cli ad --json -o domain.json
+netlore-cli ad --json -o domain.json
 ```
 
 ```bash
-proxy-scanner-cli audit 10.0.0.0/24 --preset "Быстро: Windows-сеть"
+netlore-cli audit 10.0.0.0/24 --preset "Быстро: Windows-сеть"
 ```
 
 ```bash
-proxy-scanner-cli monitor checks.txt --set interval_s=30
+netlore-cli monitor checks.txt --set interval_s=30
 ```
 
 ```bash
-proxy-scanner-cli report proxy-scanner-session.json -o report.html
+netlore-cli report netlore-session.json -o report.html
 ```
 
 ```bash
-proxy-scanner-cli proxy 10.0.0.0/16 --preset "Порты: все популярные" -o proxies.csv
+netlore-cli proxy 10.0.0.0/16 --preset "Порты: все популярные" -o proxies.csv
 ```

@@ -150,7 +150,7 @@ impl Panel {
                 ui.add(egui::Label::new(RichText::new(&l).monospace()).truncate()).on_hover_text(&l);
             }
         });
-        ui.weak("Шаблоны NetFlow v9/IPFIX приходят раз в несколько минут — до первого шаблона данные v9 не видны. sFlow пересчитывается по частоте выборки.");
+        super::tip(ui, "Шаблоны NetFlow v9/IPFIX приходят раз в несколько минут — до первого шаблона данные v9 не видны. sFlow пересчитывается по частоте выборки.");
     }
 
     pub fn results_ui(&mut self, ui: &mut egui::Ui) {
@@ -349,7 +349,7 @@ impl Speed {
             });
         }
         ui.add_space(6.0);
-        ui.weak("Свой протокол (не iperf): на другой стороне нужна эта же программа с запущенным сервером. Первая секунда — разгон TCP, в итог не входит.");
+        super::tip(ui, "Свой протокол (не iperf): на другой стороне нужна эта же программа с запущенным сервером. Первая секунда — разгон TCP, в итог не входит.");
     }
 
     pub fn results_ui(&mut self, ui: &mut egui::Ui) {

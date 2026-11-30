@@ -110,7 +110,7 @@ pub fn builtin() -> Vec<Playbook> {
 }
 
 pub fn user_dir() -> PathBuf {
-    crate::session::default_path().with_file_name("proxy-scanner-playbooks")
+    crate::session::default_path().with_file_name("netlore-playbooks")
 }
 
 /// Сценарии пользователя из папки рядом с программой.

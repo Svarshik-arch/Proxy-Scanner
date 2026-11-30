@@ -3117,6 +3117,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "netlore"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "boa_engine",
+ "chacha20poly1305",
+ "eframe",
+ "egui",
+ "egui_extras",
+ "hmac",
+ "libc",
+ "libloading",
+ "md-5",
+ "md4",
+ "miniz_oxide 0.8.9",
+ "rcgen",
+ "rfd",
+ "ring",
+ "russh",
+ "rustls",
+ "rustls-native-certs",
+ "serde",
+ "serde_json",
+ "serialport",
+ "similar",
+ "socket2",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "vt100",
+ "windows-sys 0.61.2",
+ "x509-parser",
+]
+
+[[package]]
 name = "nix"
 version = "0.26.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4178,41 +4213,6 @@ name = "profiling"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5"
-
-[[package]]
-name = "proxy-scanner"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "boa_engine",
- "chacha20poly1305",
- "eframe",
- "egui",
- "egui_extras",
- "hmac",
- "libc",
- "libloading",
- "md-5",
- "md4",
- "miniz_oxide 0.8.9",
- "rcgen",
- "rfd",
- "ring",
- "russh",
- "rustls",
- "rustls-native-certs",
- "serde",
- "serde_json",
- "serialport",
- "similar",
- "socket2",
- "tokio",
- "tokio-rustls",
- "tokio-util",
- "vt100",
- "windows-sys 0.61.2",
- "x509-parser",
-]
 
 [[package]]
 name = "pxfm"

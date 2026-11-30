@@ -1,10 +1,10 @@
 //! Командная строка: те же инструменты без окна, вывод текстом или в JSON.
 //!
 //! ```text
-//! proxy-scanner-cli dns example.com MX @8.8.8.8 --json
-//! proxy-scanner-cli mtr 10.0.0.1 --preset "Непрерывно"
-//! proxy-scanner-cli tls portal.corp.local -p 443,8443 --preset "Закрытый контур"
-//! proxy-scanner-cli services 10.0.0.0/24 --set tcp_ports=22,80,443
+//! netlore-cli dns example.com MX @8.8.8.8 --json
+//! netlore-cli mtr 10.0.0.1 --preset "Непрерывно"
+//! netlore-cli tls portal.corp.local -p 443,8443 --preset "Закрытый контур"
+//! netlore-cli services 10.0.0.0/24 --set tcp_ports=22,80,443
 //! ```
 
 use std::io::Write as _;
@@ -42,8 +42,8 @@ const COMMANDS: &[(&str, &str, &str)] = &[
     ("wol", "", "разбудить узел: wol AA:BB:CC:DD:EE:FF [10.0.0.25]"),
     ("calc", "", "калькулятор подсетей: calc 10.0.1.5/22 | calc 10.0.0.0/22 /24 | calc 10.0.0.5-10.0.0.70"),
     ("playbook", "", "сценарий: playbook файл.json|«имя встроенного» [-o отчёт.html]; playbook list"),
-    ("scheduled", "", "прогон сценария по расписанию: scheduled [--config proxy-scanner-schedule.json] (история, сравнение, почта)"),
-    ("devices", "", "список устройств из proxy-scanner-devices.json"),
+    ("scheduled", "", "прогон сценария по расписанию: scheduled [--config netlore-schedule.json] (история, сравнение, почта)"),
+    ("devices", "", "список устройств из netlore-devices.json"),
     ("exec", "", "команды на устройства: exec УСТРОЙСТВА|--all \"show version\" [\"@interfaces\" …] (имя, адрес или группа)"),
     ("configs", "", "резервные копии конфигураций: configs УСТРОЙСТВА|--all; configs audit файл.cfg"),
     ("topology", "topology", "схема L2 по LLDP/CDP: topology 10.0.0.1 [--set community=…]"),
@@ -83,7 +83,7 @@ pub fn dispatch_from_gui_binary() -> Option<i32> {
     Some(run_args(args))
 }
 
-/// Точка входа консольной программы `proxy-scanner-cli`.
+/// Точка входа консольной программы `netlore-cli`.
 pub fn main_from_env() -> i32 {
     run_args(std::env::args().skip(1).collect())
 }
@@ -241,8 +241,8 @@ fn emit<R: Serialize>(o: &Opts, report: &R, text: impl FnOnce(&R) -> String) -> 
 
 fn help() -> String {
     let mut s = format!(
-        "Proxy Scanner {} — сетевая диагностика из командной строки\n\n\
-         Использование: proxy-scanner-cli <команда> [цели…] [параметры]\n\n",
+        "Netlore {} — сетевая диагностика из командной строки\n\n\
+         Использование: netlore-cli <команда> [цели…] [параметры]\n\n",
         env!("CARGO_PKG_VERSION")
     );
     for (c, _, d) in COMMANDS {
@@ -490,7 +490,7 @@ fn cmd_http(o: &Opts, store: &Store) -> Result<(), String> {
     if cfg.url.trim().is_empty() {
         return Err("укажите URL".into());
     }
-    if let Ok(p) = std::env::var("PROXY_SCANNER_PROXY_PASSWORD") {
+    if let Ok(p) = std::env::var("NETLORE_PROXY_PASSWORD") {
         cfg.proxy_pass = p;
     }
     let mut report = http::Report::default();
@@ -682,7 +682,7 @@ fn cmd_urls(o: &Opts, store: &Store) -> Result<(), String> {
         None => json!({}),
     };
     let mut cfg: urlcheck::Config = configure("urlcheck", o, store, primary)?;
-    if let Ok(p) = std::env::var("PROXY_SCANNER_PROXY_PASSWORD") {
+    if let Ok(p) = std::env::var("NETLORE_PROXY_PASSWORD") {
         cfg.password = p;
     }
     let mut report = urlcheck::Report::default();
@@ -703,7 +703,7 @@ fn cmd_shares(o: &Opts, store: &Store) -> Result<(), String> {
         return Ok(());
     }
     let mut cfg: shares::Config = configure("shares", o, store, targets_json("targets", o))?;
-    if let Ok(p) = std::env::var("PROXY_SCANNER_PASSWORD") {
+    if let Ok(p) = std::env::var("NETLORE_PASSWORD") {
         cfg.password = p;
     }
     let mut report = shares::Report::default();
@@ -1204,7 +1204,7 @@ fn cmd_listen(o: &Opts) -> Result<(), String> {
 }
 
 fn cmd_certs(o: &Opts) -> Result<(), String> {
-    let path = o.positional.first().ok_or("укажите файл сессии: certs proxy-scanner-session.json")?;
+    let path = o.positional.first().ok_or("укажите файл сессии: certs netlore-session.json")?;
     let s = crate::session::load(std::path::Path::new(path))?;
     let list = crate::tools::certs::collect(&s);
     if let Some(out) = &o.out
@@ -1240,7 +1240,7 @@ fn cmd_service(o: &Opts, store: &Store) -> Result<(), String> {
 }
 
 fn cmd_report(o: &Opts) -> Result<(), String> {
-    let path = o.positional.first().ok_or("укажите файл сессии: report proxy-scanner-session.json -o отчёт.html")?;
+    let path = o.positional.first().ok_or("укажите файл сессии: report netlore-session.json -o отчёт.html")?;
     let s = crate::session::load(std::path::Path::new(path))?;
     let html = crate::report::html(&s, &format!("Сетевая диагностика — {}", s.computer));
     match &o.out {
@@ -1264,7 +1264,7 @@ fn cmd_proxy(o: &Opts, store: &Store) -> Result<(), String> {
         presets::merge(&mut primary, &json!({ "ports": p }));
     }
     let mut settings: Settings = configure("proxy", o, store, primary)?;
-    if let Ok(p) = std::env::var("PROXY_SCANNER_PROXY_PASSWORD") {
+    if let Ok(p) = std::env::var("NETLORE_PROXY_PASSWORD") {
         settings.proxy_pass = p;
     }
     let targets = crate::targets::parse_targets(&settings.targets)?;

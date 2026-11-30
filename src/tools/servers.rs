@@ -49,7 +49,7 @@ impl Default for Config {
 }
 
 pub fn default_dir() -> PathBuf {
-    crate::updates::data_dir().with_file_name("proxy-scanner-files")
+    crate::updates::data_dir().with_file_name("netlore-files")
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, PartialOrd, Ord)]

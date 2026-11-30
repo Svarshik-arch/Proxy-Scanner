@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  Запуск Proxy Scanner на Windows со всеми подготовительными шагами.
+  Запуск Netlore на Windows со всеми подготовительными шагами.
 
 .DESCRIPTION
   * запрашивает права администратора (UAC) — они нужны режиму masscan;
@@ -8,9 +8,9 @@
     SmartScreen блокирует или предупреждает при запуске скачанных exe;
   * проверяет Npcap и, если его нет, запускает установщик npcap-*.exe,
     лежащий рядом со скриптом (в закрытом контуре положите его заранее);
-  * запускает proxy-scanner.exe с переданными аргументами.
+  * запускает netlore.exe с переданными аргументами.
 
-  Удобнее запускать через proxy-scanner.cmd (двойной щелчок): он обходит
+  Удобнее запускать через netlore.cmd (двойной щелчок): он обходит
   политику выполнения скриптов PowerShell.
 
 .PARAMETER User
@@ -23,9 +23,9 @@
   Только выполнить проверки и вывести результат, программу не запускать.
 
 .EXAMPLE
-  .\proxy-scanner.ps1
-  .\proxy-scanner.ps1 -User
-  .\proxy-scanner.ps1 --renderer glow
+  .\netlore.ps1
+  .\netlore.ps1 -User
+  .\netlore.ps1 --renderer glow
 #>
 [CmdletBinding()]
 param(
@@ -39,14 +39,14 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $Dir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$App = Join-Path $Dir 'proxy-scanner.exe'
+$App = Join-Path $Dir 'netlore.exe'
 $Masscan = Join-Path $Dir 'masscan64.exe'
 if ($null -eq $AppArgs) { $AppArgs = @() }
 
-function Say([string]$m)  { Write-Host "[proxy-scanner] $m" -ForegroundColor Cyan }
-function Warn([string]$m) { Write-Host "[proxy-scanner] $m" -ForegroundColor Yellow }
+function Say([string]$m)  { Write-Host "[netlore] $m" -ForegroundColor Cyan }
+function Warn([string]$m) { Write-Host "[netlore] $m" -ForegroundColor Yellow }
 function Fail([string]$m) {
-    Write-Host "[proxy-scanner] $m" -ForegroundColor Red
+    Write-Host "[netlore] $m" -ForegroundColor Red
     if (-not $CheckOnly) { Read-Host 'Нажмите Enter, чтобы закрыть окно' | Out-Null }
     exit 1
 }
@@ -93,7 +93,7 @@ if (-not $User -and -not $CheckOnly -and -not (Test-Admin)) {
 if (Test-Admin) { Say 'Права: администратор' } else { Warn 'Права: обычный пользователь — режим masscan недоступен' }
 
 # 2. Снять «метку интернета» с файлов (SmartScreen / «файл заблокирован»).
-$files = @($App, $Masscan, (Join-Path $Dir 'proxy-scanner.ps1')) + @(Get-ChildItem -Path $Dir -Filter 'npcap-*.exe' -ErrorAction SilentlyContinue | ForEach-Object FullName)
+$files = @($App, $Masscan, (Join-Path $Dir 'netlore.ps1')) + @(Get-ChildItem -Path $Dir -Filter 'npcap-*.exe' -ErrorAction SilentlyContinue | ForEach-Object FullName)
 foreach ($f in $files) {
     if (Test-Path $f) {
         $zone = Get-Item -Path $f -Stream 'Zone.Identifier' -ErrorAction SilentlyContinue

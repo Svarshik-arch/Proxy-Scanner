@@ -75,7 +75,7 @@ impl Panel {
             ui.checkbox(&mut c.check_ldaps, "Проверять сертификат LDAPS");
         });
         ui.add_space(6.0);
-        ui.weak("Без входа и паролей: SRV-записи, порты, rootDSE, ответ KDC, NTP, подпись SMB.");
+        super::tip(ui, "Без входа и паролей: SRV-записи, порты, rootDSE, ответ KDC, NTP, подпись SMB.");
     }
 
     pub fn results_ui(&mut self, ui: &mut egui::Ui, env: &mut Env) {
@@ -86,7 +86,7 @@ impl Panel {
                     ui.label("Проверка домена…");
                 });
             } else {
-                ui.weak("Нажмите «Проверить домен». Домен определяется по DNS-суффиксу этой машины.");
+                super::tip(ui, "Нажмите «Проверить домен». Домен определяется по DNS-суффиксу этой машины.");
             }
             return;
         };

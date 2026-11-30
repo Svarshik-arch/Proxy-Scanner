@@ -1,19 +1,17 @@
-//! Proxy Scanner — инвентаризация и диагностика прокси-серверов в корпоративной сети.
-//!
-//! Предназначен для сетевых администраторов: поиск прокси-шлюзов в собственной
-//! инфраструктуре, проверка их конфигурации, политик доступа и SSL-инспекции.
+//! Netlore — карманный сетевой инженер: диагностика и управление сетью
+//! с выводами вместо сырого вывода.
 
 // В релизной сборке не открываем окно консоли.
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
-use proxy_scanner::{app, cli, nvidia};
+use netlore::{app, cli, nvidia};
 
 use eframe::Renderer;
 
 fn run(renderer: Renderer, backends: Option<eframe::wgpu::Backends>) -> eframe::Result {
     let mut options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_title("Proxy Scanner — инвентаризация прокси-серверов")
+            .with_title("Netlore — карманный сетевой инженер")
             .with_inner_size([1360.0, 800.0])
             .with_min_inner_size([480.0, 360.0]),
         renderer,
@@ -32,12 +30,12 @@ fn run(renderer: Renderer, backends: Option<eframe::wgpu::Backends>) -> eframe::
         }
     }
     eframe::run_native(
-        "proxy-scanner",
+        "netlore",
         options,
         Box::new(|cc| {
             let rt = tokio::runtime::Builder::new_multi_thread()
                 .enable_all()
-                .thread_name("proxy-scanner-worker")
+                .thread_name("netlore-worker")
                 .build()?;
             Ok(Box::new(app::App::new(cc, rt)))
         }),
@@ -45,7 +43,9 @@ fn run(renderer: Renderer, backends: Option<eframe::wgpu::Backends>) -> eframe::
 }
 
 fn main() {
-    // Подкоманды (`proxy-scanner dns example.com`, `proxy-scanner mtr 10.0.0.1` …)
+    // Файлы, оставшиеся от прежнего названия (Proxy Scanner), — под новые имена.
+    netlore::migrate::run();
+    // Подкоманды (`netlore dns example.com`, `netlore mtr 10.0.0.1` …)
     // выполняются без окна.
     if let Some(code) = cli::dispatch_from_gui_binary() {
         std::process::exit(code);
@@ -101,7 +101,7 @@ fn fatal(msg: &str) -> ! {
         let wide = |s: &str| -> Vec<u16> {
             std::ffi::OsStr::new(s).encode_wide().chain(Some(0)).collect()
         };
-        let (text, title) = (wide(msg), wide("Proxy Scanner"));
+        let (text, title) = (wide(msg), wide("Netlore"));
         // SAFETY: обе строки — корректные UTF-16 с завершающим нулём.
         unsafe {
             MessageBoxW(std::ptr::null_mut(), text.as_ptr(), title.as_ptr(), MB_OK | MB_ICONERROR);

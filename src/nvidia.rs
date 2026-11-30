@@ -94,7 +94,7 @@ pub fn run_elevated() -> Result<(), String> {
 /// спрашиваем права администратора. Возвращает строку для журнала.
 pub fn prepare() -> String {
     // Права администратора спрашиваем не больше одного раза.
-    let marker = crate::session::default_path().with_file_name("proxy-scanner-nvidia.txt");
+    let marker = crate::session::default_path().with_file_name("netlore-nvidia.txt");
     if marker.is_file() {
         let first = ensure_fixed_refresh();
         return match first {
@@ -240,7 +240,7 @@ mod imp {
         std::env::current_exe()
             .ok()
             .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_lowercase()))
-            .unwrap_or_else(|| "proxy-scanner.exe".into())
+            .unwrap_or_else(|| "netlore.exe".into())
     }
 
     pub fn run() -> Result<Outcome, String> {
@@ -294,7 +294,7 @@ mod imp {
     }
 
     /// Профиль, к которому привязан исполняемый файл программы; если его нет —
-    /// создаётся профиль «Proxy Scanner» с этим файлом.
+    /// создаётся профиль «Netlore» с этим файлом.
     unsafe fn find_or_create_profile(api: &Api, h: *mut c_void, exe: &str) -> Result<*mut c_void, String> {
         let find_app = api.get::<FnFindApp>(ID_FIND_APPLICATION, "FindApplicationByName")?;
         let name = wide(exe);
@@ -320,7 +320,7 @@ mod imp {
         }
         let (app_size, app_v) = app_ver.ok_or("FindApplicationByName: неизвестная версия драйвера")?;
 
-        const PROFILE_NAME: &str = "Proxy Scanner";
+        const PROFILE_NAME: &str = "Netlore";
         let mut profile = std::ptr::null_mut();
         let find_profile = api.get::<FnFindProfile>(ID_FIND_PROFILE, "FindProfileByName")?;
         let pname = wide(PROFILE_NAME);
@@ -341,7 +341,7 @@ mod imp {
         let mut app = vec![0u8; app_size];
         put_u32(&mut app, 0, ver(app_size, app_v));
         put_str(&mut app, 8, exe); // appName
-        put_str(&mut app, 8 + STR * 2, "Proxy Scanner"); // userFriendlyName
+        put_str(&mut app, 8 + STR * 2, "Netlore"); // userFriendlyName
         let create_app = api.get::<FnCreateApp>(ID_CREATE_APPLICATION, "CreateApplication")?;
         // SAFETY: буфер NVDRS_APPLICATION нужной версии.
         check("CreateApplication", unsafe { create_app(h, profile, app.as_mut_ptr()) })?;

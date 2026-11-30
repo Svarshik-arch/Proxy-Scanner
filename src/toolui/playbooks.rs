@@ -197,7 +197,7 @@ impl Panel {
                 }
             });
             ui.add(egui::TextEdit::multiline(text).font(egui::TextStyle::Monospace).desired_rows(14).desired_width(f32::INFINITY));
-            ui.weak("Подстановки: {subnet} {hosts} {tls_hosts} {smb_hosts} {dns_servers} {domain}. В «set» — любые параметры инструмента (как в пресетах).");
+            super::tip(ui, "Подстановки: {subnet} {hosts} {tls_hosts} {smb_hosts} {dns_servers} {domain}. В «set» — любые параметры инструмента (как в пресетах).");
             if let Some(e) = &self.editor_error {
                 ui.colored_label(RED, e);
             }
@@ -230,7 +230,7 @@ impl Panel {
         ui.add_space(6.0);
         self.schedule_ui(ui, env);
         ui.add_space(6.0);
-        ui.weak("Из командной строки: proxy-scanner-cli playbook файл.json -o отчёт.html.");
+        super::tip(ui, "Из командной строки: netlore-cli playbook файл.json -o отчёт.html.");
     }
 
     fn schedule_ui(&mut self, ui: &mut egui::Ui, env: &mut Env) {

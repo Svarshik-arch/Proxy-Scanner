@@ -149,14 +149,14 @@ impl Panel {
                 super::labeled(ui, "Предупреждать от, мс", |ui| ui.add(egui::DragValue::new(&mut c.warn_ms).range(1.0..=60_000.0)));
                 super::labeled(ui, "Хранить замеров", |ui| ui.add(egui::DragValue::new(&mut c.history).range(10..=10_000)));
             });
-            ui.weak("Параметры строки: expect=, max_ms=, contains= (http), @сервер, type=, expect= (dns), warn_days= (tls).");
+            super::tip(ui, "Параметры строки: expect=, max_ms=, contains= (http), @сервер, type=, expect= (dns), warn_days= (tls).");
         });
         let a = &mut self.cfg.alerts;
         let configured = !a.is_empty();
         egui::CollapsingHeader::new(if configured { "Уведомления ✔" } else { "Уведомления" })
             .id_salt("mon_alerts")
             .show(ui, |ui| {
-                ui.weak("О сбое и восстановлении. Работают и в окне, и в режиме без окна.");
+                super::tip(ui, "О сбое и восстановлении. Работают и в окне, и в режиме без окна.");
                 egui::Grid::new("mon_alerts_g").num_columns(2).show(ui, |ui| {
                     super::labeled(ui, "Syslog", |ui| ui.add(egui::TextEdit::singleline(&mut a.syslog).hint_text("10.0.0.50:514")));
                     super::labeled(ui, "Почта: SMTP", |ui| ui.add(egui::TextEdit::singleline(&mut a.smtp).hint_text("mail.corp.local:25")));
@@ -165,7 +165,7 @@ impl Panel {
                     super::labeled(ui, "Файл журнала", |ui| ui.add(egui::TextEdit::singleline(&mut a.log_file).hint_text("C:\\Logs\\monitor.log")));
                 });
                 ui.checkbox(&mut a.on_warn, "Сообщать и о «внимании» (медленно, потери)");
-                ui.weak("Почта — через внутренний релей без пароля; STARTTLS используется, если сервер его предлагает.");
+                super::tip(ui, "Почта — через внутренний релей без пароля; STARTTLS используется, если сервер его предлагает.");
             });
         egui::CollapsingHeader::new("Работа без окна")
             .id_salt("mon_service")

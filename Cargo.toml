@@ -1,18 +1,18 @@
 [package]
-name = "proxy-scanner"
+name = "netlore"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.95"
-description = "Инвентаризация и диагностика прокси-серверов в корпоративной сети"
+description = "Карманный сетевой инженер: диагностика и управление сетью с выводами вместо сырого вывода"
 license = "MIT"
 
 [[bin]]
-name = "proxy-scanner"
+name = "netlore"
 path = "src/main.rs"
 
 # Консольная версия для командной строки и скриптов (в Windows основная программа — оконная).
 [[bin]]
-name = "proxy-scanner-cli"
+name = "netlore-cli"
 path = "src/bin/cli.rs"
 
 [dependencies]

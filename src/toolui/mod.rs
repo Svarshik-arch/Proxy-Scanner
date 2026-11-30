@@ -987,9 +987,8 @@ impl Workbench {
         );
         ui.add_space(4.0);
         ui.horizontal(|ui| {
-            ui.heading(t.title());
+            ui.label(egui::RichText::new(format!("Параметры · {}", t.title())).strong().size(15.0));
         });
-        ui.weak(t.hint());
         ui.add_space(4.0);
         match t {
             Tool::Host => self.host.settings_ui(ui, &mut env),
@@ -1380,7 +1379,7 @@ impl Workbench {
                     ui.separator();
                     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                         if card.sections.is_empty() {
-                            ui.weak("Об узле пока ничего не собрано: запустите «Узлы», «Сервисы» или «Аудит».");
+                            tip(ui, "Об узле пока ничего не собрано: запустите «Узлы», «Сервисы» или «Аудит».");
                         }
                         for (head, lines) in &card.sections {
                             egui::CollapsingHeader::new(RichText::new(format!("{head} ({})", lines.len())).strong())
@@ -1602,7 +1601,7 @@ impl Workbench {
                     ui.label("Описание");
                     ui.text_edit_singleline(&mut self.save.description);
                     ui.checkbox(&mut self.save.with_targets, "Сохранить и цели (адреса, имена, URL)");
-                    ui.weak("Сетевые параметры этой машины и пароли в пресет не попадают.");
+                    tip(ui, "Сетевые параметры этой машины и пароли в пресет не попадают.");
                     ui.horizontal(|ui| {
                         let ok = !self.save.name.trim().is_empty();
                         if ui.add_enabled(ok, egui::Button::new("Сохранить")).clicked() {
@@ -1692,7 +1691,7 @@ impl Workbench {
                             });
                         }
                     });
-                    ui.weak("Ещё: «10.0.0.0/22 /24» — разбить, «10.0.1.5 в 10.0.0.0/22», диапазон «a-b», несколько сетей — суммировать.");
+                    tip(ui, "Ещё: «10.0.0.0/22 /24» — разбить, «10.0.1.5 в 10.0.0.0/22», диапазон «a-b», несколько сетей — суммировать.");
                 }
                 let q = self.palette.query.to_lowercase();
                 let matches = |s: &str| q.is_empty() || s.to_lowercase().contains(&q);
@@ -1776,7 +1775,7 @@ pub fn preset_bar<T: Serialize + DeserializeOwned>(ui: &mut egui::Ui, env: &mut 
         Some(BarAction::Export) => {
             if let Some(path) = rfd::FileDialog::new()
                 .add_filter("Пресеты", &["json"])
-                .set_file_name("proxy-scanner-presets.json")
+                .set_file_name("netlore-presets.json")
                 .save_file()
             {
                 let user = env.store.user.clone();
@@ -1910,9 +1909,9 @@ pub fn alerts_ui(ui: &mut egui::Ui, a: &mut crate::tools::notify::Alerts, id: &s
 }
 
 fn overview_settings(ui: &mut egui::Ui) {
-    ui.weak("Сводка по всем инструментам контроля. Щелчок по карточке — переход к подробностям.");
+    tip(ui, "Сводка по всем инструментам контроля. Щелчок по карточке — переход к подробностям.");
     ui.add_space(4.0);
-    ui.weak("Чтобы обзор наполнился: запустите «Наблюдение» за подсетями, «Мониторинг» важных узлов и «Угрозы» (прослушивание сегмента).");
+    tip(ui, "Чтобы обзор наполнился: запустите «Наблюдение» за подсетями, «Мониторинг» важных узлов и «Угрозы» (прослушивание сегмента).");
 }
 
 /// Таблица с заголовками; возвращает индекс строки, по которой щёлкнули.
@@ -2010,6 +2009,18 @@ pub fn sparkline(ui: &mut egui::Ui, values: &[Option<f64>], width: f32) {
                 );
             }
         }
+    }
+}
+
+/// Включены ли подсказки (переключатель «Подсказки»; значение кладёт окно каждый кадр).
+pub fn hints_on(ctx: &egui::Context) -> bool {
+    ctx.data(|d| d.get_temp::<bool>(egui::Id::NULL.with("netlore_hints"))).unwrap_or(true)
+}
+
+/// Пояснение мелким серым текстом; скрывается вместе с подсказками.
+pub fn tip(ui: &mut egui::Ui, text: &str) {
+    if hints_on(ui.ctx()) {
+        ui.add(egui::Label::new(egui::RichText::new(text).weak()).wrap());
     }
 }
 

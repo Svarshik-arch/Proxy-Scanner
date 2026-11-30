@@ -21,7 +21,7 @@ use crate::model::{
 
 const MAX_HEAD: usize = 16 * 1024;
 const MAX_BODY: usize = 48 * 1024;
-const USER_AGENT: &str = concat!("proxy-scanner/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("netlore/", env!("CARGO_PKG_VERSION"));
 
 // ---------------------------------------------------------------------------
 // Конфигурация

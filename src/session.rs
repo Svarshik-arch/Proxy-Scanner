@@ -12,8 +12,8 @@ use serde::{Deserialize, Serialize};
 use crate::model::{ProxyRow, ScanMode, Settings};
 use crate::targets::{TargetSet, parse_ports, parse_targets, ports_to_masscan};
 
-pub const FILE_NAME: &str = "proxy-scanner-session.json";
-const FORMAT: &str = "proxy-scanner-session";
+pub const FILE_NAME: &str = "netlore-session.json";
+const FORMAT: &str = "netlore-session";
 const VERSION: u32 = 1;
 
 /// Проверенная часть пространства «адрес × порт»: эти адреса проверены по этим портам.
@@ -351,12 +351,12 @@ pub fn default_path() -> PathBuf {
         .or_else(|| std::env::var_os("HOME"))
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("."));
-    base.join("proxy-scanner").join(FILE_NAME)
+    base.join("netlore").join(FILE_NAME)
 }
 
 /// Папка проектов рядом с основным файлом сессии.
 pub fn projects_dir() -> PathBuf {
-    default_path().with_file_name("proxy-scanner-projects")
+    default_path().with_file_name("netlore-projects")
 }
 
 /// Файл сессии проекта (пустое имя — основной).
@@ -388,7 +388,7 @@ pub fn list_projects() -> Vec<String> {
 }
 
 fn dir_writable(dir: &Path) -> bool {
-    let probe = dir.join(".proxy-scanner-write-test");
+    let probe = dir.join(".netlore-write-test");
     match std::fs::write(&probe, b"") {
         Ok(()) => {
             let _ = std::fs::remove_file(&probe);
@@ -400,7 +400,7 @@ fn dir_writable(dir: &Path) -> bool {
 
 /// Сколько архивных копий сессий хранить.
 pub const ARCHIVE_KEEP: usize = 30;
-const ARCHIVE_DIR: &str = "proxy-scanner-sessions";
+const ARCHIVE_DIR: &str = "netlore-sessions";
 
 /// Папка архива рядом с файлом сессии.
 pub fn archive_dir(session_path: &Path) -> PathBuf {
@@ -525,8 +525,9 @@ pub fn load(path: &Path) -> Result<Session, String> {
     let data = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let session: Session =
         serde_json::from_slice(&data).map_err(|e| format!("файл сессии повреждён: {e}"))?;
-    if session.format != FORMAT {
-        return Err("это не файл сессии Proxy Scanner".into());
+    // Сессии, сохранённые до переименования (Proxy Scanner), тоже открываются.
+    if session.format != FORMAT && session.format != "proxy-scanner-session" {
+        return Err("это не файл сессии Netlore".into());
     }
     if session.version > VERSION {
         return Err(format!(

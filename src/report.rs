@@ -507,7 +507,7 @@ pub fn html(s: &Session, title: &str) -> String {
     format!(
         "<!doctype html><html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\
          <title>{}</title><style>{STYLE}</style></head><body><main><h1>{}</h1>\
-         <div class=\"muted\">ПК {} · сессия сохранена {} · отчёт Proxy Scanner {}</div>{summary}{toc}{}</main></body></html>",
+         <div class=\"muted\">ПК {} · сессия сохранена {} · отчёт Netlore {}</div>{summary}{toc}{}</main></body></html>",
         esc(title),
         esc(title),
         esc(&s.computer),

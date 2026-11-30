@@ -84,8 +84,8 @@ impl Panel {
             };
         }
         ui.add_space(6.0);
-        ui.weak("Новая версия сохраняется, только если конфигурация изменилась. Строки со временем и счётчиками не считаются изменением.");
-        ui.weak("По расписанию: proxy-scanner-cli configs --all (cron, systemd-таймер или Планировщик заданий Windows).");
+        super::tip(ui, "Новая версия сохраняется, только если конфигурация изменилась. Строки со временем и счётчиками не считаются изменением.");
+        super::tip(ui, "По расписанию: netlore-cli configs --all (cron, systemd-таймер или Планировщик заданий Windows).");
         if ui.small_button("Открыть папку копий").clicked() {
             let _ = std::fs::create_dir_all(configs::root());
             crate::util::open_path(&configs::root());

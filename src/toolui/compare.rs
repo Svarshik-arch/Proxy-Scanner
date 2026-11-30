@@ -82,7 +82,7 @@ impl Panel {
             ui.colored_label(RED, e);
         }
         ui.add_space(6.0);
-        ui.weak("Архив: копии сессий сохраняются перед каждым новым сканированием.");
+        super::tip(ui, "Архив: копии сессий сохраняются перед каждым новым сканированием.");
     }
 
     pub fn results_ui(&mut self, ui: &mut egui::Ui, env: &mut Env) {

@@ -1,22 +1,22 @@
 //! Мониторинг без окна: запуск при старте системы.
 //!
 //! * Windows — задание Планировщика (при запуске системы, от имени SYSTEM, с
-//!   перезапуском при сбое), выполняет `proxy-scanner-cli monitor --config …`.
-//! * Linux — служба systemd `proxy-scanner-monitor.service` (Restart=always).
+//!   перезапуском при сбое), выполняет `netlore-cli monitor --config …`.
+//! * Linux — служба systemd `netlore-monitor.service` (Restart=always).
 //!
 //! Конфигурация (проверки, период, уведомления) хранится в
-//! `proxy-scanner-monitor.json` рядом с программой.
+//! `netlore-monitor.json` рядом с программой.
 
 use std::path::{Path, PathBuf};
 
-pub const NAME: &str = "proxy-scanner-monitor";
-pub const CONFIG_FILE: &str = "proxy-scanner-monitor.json";
+pub const NAME: &str = "netlore-monitor";
+pub const CONFIG_FILE: &str = "netlore-monitor.json";
 
 /// Программа для запуска без окна: консольная версия рядом, иначе текущая.
 pub fn cli_path() -> PathBuf {
-    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("proxy-scanner"));
+    let exe = std::env::current_exe().unwrap_or_else(|_| PathBuf::from("netlore"));
     let dir = exe.parent().map(Path::to_path_buf).unwrap_or_default();
-    let cli = dir.join(if cfg!(windows) { "proxy-scanner-cli.exe" } else { "proxy-scanner-cli" });
+    let cli = dir.join(if cfg!(windows) { "netlore-cli.exe" } else { "netlore-cli" });
     if cli.is_file() { cli } else { exe }
 }
 
@@ -46,7 +46,7 @@ pub fn systemd_unit(cli: &Path, config: &Path) -> String {
     let (prog, args) = command_line(cli, config);
     let quoted: Vec<String> = std::iter::once(prog).chain(args).map(|a| format!("\"{}\"", a.replace('"', "\\\""))).collect();
     format!(
-        "[Unit]\nDescription=Proxy Scanner: мониторинг сети\nAfter=network-online.target\nWants=network-online.target\n\n\
+        "[Unit]\nDescription=Netlore: мониторинг сети\nAfter=network-online.target\nWants=network-online.target\n\n\
          [Service]\nExecStart={}\nRestart=always\nRestartSec=10\n\n[Install]\nWantedBy=multi-user.target\n",
         quoted.join(" ")
     )
@@ -61,7 +61,7 @@ pub fn task_xml(cli: &Path, config: &Path) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo><Description>Proxy Scanner: мониторинг сети</Description></RegistrationInfo>
+  <RegistrationInfo><Description>Netlore: мониторинг сети</Description></RegistrationInfo>
   <Triggers><BootTrigger><Enabled>true</Enabled><Delay>PT30S</Delay></BootTrigger></Triggers>
   <Principals><Principal id="Author"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals>
   <Settings>
@@ -173,14 +173,14 @@ mod tests {
 
     #[test]
     fn unit_and_task() {
-        let cli = Path::new("/opt/ps/proxy-scanner-cli");
-        let cfg = Path::new("/opt/ps/proxy-scanner-monitor.json");
+        let cli = Path::new("/opt/ps/netlore-cli");
+        let cfg = Path::new("/opt/ps/netlore-monitor.json");
         let u = systemd_unit(cli, cfg);
-        assert!(u.contains("ExecStart=\"/opt/ps/proxy-scanner-cli\" \"monitor\" \"--config\" \"/opt/ps/proxy-scanner-monitor.json\" \"-q\""));
+        assert!(u.contains("ExecStart=\"/opt/ps/netlore-cli\" \"monitor\" \"--config\" \"/opt/ps/netlore-monitor.json\" \"-q\""));
         assert!(u.contains("Restart=always"));
-        let gui = Path::new("C:\\Tools\\Proxy Scanner\\proxy-scanner.exe");
-        let x = task_xml(gui, Path::new("C:\\Tools\\Proxy Scanner\\proxy-scanner-monitor.json"));
-        assert!(x.contains("<Arguments>--cli monitor --config &quot;C:\\Tools\\Proxy Scanner\\proxy-scanner-monitor.json&quot; -q</Arguments>"), "{x}");
+        let gui = Path::new("C:\\Tools\\Net Tools\\netlore.exe");
+        let x = task_xml(gui, Path::new("C:\\Tools\\Net Tools\\netlore-monitor.json"));
+        assert!(x.contains("<Arguments>--cli monitor --config &quot;C:\\Tools\\Net Tools\\netlore-monitor.json&quot; -q</Arguments>"), "{x}");
         assert!(x.contains("<UserId>S-1-5-18</UserId>"));
     }
 }

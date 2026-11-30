@@ -12,7 +12,7 @@ use chacha20poly1305::{ChaCha20Poly1305, Key, Nonce};
 const PREFIX: &str = "enc1:";
 
 pub fn key_path() -> PathBuf {
-    crate::updates::data_dir().with_file_name("proxy-scanner-vault.key")
+    crate::updates::data_dir().with_file_name("netlore-vault.key")
 }
 
 fn random(buf: &mut [u8]) {

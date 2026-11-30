@@ -1,5 +1,5 @@
 //! Резервные копии конфигураций: снять, хранить историю, сравнить, проверить.
-//! Копии лежат в `proxy-scanner-configs/<устройство>/<время>.cfg` рядом с программой.
+//! Копии лежат в `netlore-configs/<устройство>/<время>.cfg` рядом с программой.
 
 use std::path::PathBuf;
 use std::time::Duration;
@@ -11,7 +11,7 @@ use super::Sink;
 use crate::devices::{Device, Vendor};
 
 pub fn root() -> PathBuf {
-    crate::updates::data_dir().with_file_name("proxy-scanner-configs")
+    crate::updates::data_dir().with_file_name("netlore-configs")
 }
 
 /// Имя папки устройства (без запрещённых символов).

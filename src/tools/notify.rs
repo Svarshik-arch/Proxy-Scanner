@@ -57,7 +57,7 @@ fn syslog_line(ch: &Change, host: &str) -> Vec<u8> {
         _ => 5,
     };
     let ts = crate::session::format_time(ch.at).replace(" UTC", "Z").replace(' ', "T");
-    let mut v = format!("<{}>1 {ts}:00 {host} proxy-scanner - monitor - ", 16 * 8 + sev).into_bytes();
+    let mut v = format!("<{}>1 {ts}:00 {host} netlore - monitor - ", 16 * 8 + sev).into_bytes();
     v.extend_from_slice("\u{feff}".as_bytes());
     v.extend_from_slice(message(ch).as_bytes());
     v
@@ -116,7 +116,7 @@ fn mail_body(from: &str, to: &[String], ch: &Change) -> String {
     let body = b64(&text);
     let wrapped: Vec<&str> = body.as_bytes().chunks(76).map(|c| std::str::from_utf8(c).unwrap_or("")).collect();
     format!(
-        "From: {from}\r\nTo: {}\r\nSubject: =?UTF-8?B?{}?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\nX-Mailer: proxy-scanner\r\n\r\n{}\r\n.",
+        "From: {from}\r\nTo: {}\r\nSubject: =?UTF-8?B?{}?=\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\nX-Mailer: netlore\r\n\r\n{}\r\n.",
         to.join(", "),
         b64(&subject),
         wrapped.join("\r\n")
@@ -154,7 +154,7 @@ pub async fn send_html_mail(a: &Alerts, subject: &str, html: &str) -> Result<(),
     let body = b64(html);
     let wrapped: Vec<&str> = body.as_bytes().chunks(76).map(|c| std::str::from_utf8(c).unwrap_or("")).collect();
     let msg = format!(
-        "From: {}\r\nTo: {}\r\nSubject: =?UTF-8?B?{}?=\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\nX-Mailer: proxy-scanner\r\n\r\n{}\r\n.",
+        "From: {}\r\nTo: {}\r\nSubject: =?UTF-8?B?{}?=\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\nX-Mailer: netlore\r\n\r\n{}\r\n.",
         a.mail_from.trim(),
         to.join(", "),
         b64(subject),
@@ -251,7 +251,7 @@ mod tests {
     fn syslog_format() {
         let l = String::from_utf8(syslog_line(&ch(Status::Ok, Status::Fail), "pc1")).unwrap();
         assert!(l.starts_with("<131>1 2023-11-14T22:13"), "{l}");
-        assert!(l.contains("pc1 proxy-scanner - monitor - "));
+        assert!(l.contains("pc1 netlore - monitor - "));
         assert!(l.ends_with("ping 10.0.0.1: норма → сбой (нет ответа)"));
     }
 

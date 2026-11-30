@@ -375,7 +375,7 @@ fn principal(name_type: i64, parts: &[&str]) -> Vec<u8> {
 /// (обычно «пользователь не найден»), в котором есть время сервера.
 pub fn as_req(realm: &str, nonce: u32) -> Vec<u8> {
     let mut body = tlv(0xA0, &tlv(0x03, &[0, 0x40, 0x81, 0x00, 0x10])); // forwardable, renewable, canonicalize, renewable-ok
-    body.extend(tlv(0xA1, &principal(1, &["proxy-scanner-probe-nonexistent"])));
+    body.extend(tlv(0xA1, &principal(1, &["netlore-probe-nonexistent"])));
     body.extend(tlv(0xA2, &kstr(realm)));
     body.extend(tlv(0xA3, &principal(2, &["krbtgt", realm])));
     body.extend(tlv(0xA5, &tlv(0x18, b"20370913024805Z")));
@@ -941,7 +941,7 @@ mod tests {
         let mut items = Vec::new();
         walk(content, &mut items, 0);
         let strings: Vec<String> = items.iter().filter(|(t, _, _)| *t == 0x1B).map(|(_, c, _)| String::from_utf8_lossy(c).into_owned()).collect();
-        assert_eq!(strings, vec!["proxy-scanner-probe-nonexistent", "CORP.LOCAL", "krbtgt", "CORP.LOCAL"]);
+        assert_eq!(strings, vec!["netlore-probe-nonexistent", "CORP.LOCAL", "krbtgt", "CORP.LOCAL"]);
     }
 
     #[test]

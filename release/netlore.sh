@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Запуск Proxy Scanner на Linux со всеми подготовительными шагами:
+# Запуск Netlore на Linux со всеми подготовительными шагами:
 #   * поднимает лимит открытых файлов (нужно для TCP-connect с 1000+ подключений);
 #   * проверяет libpcap (нужна masscan) и при отсутствии предлагает установить её;
 #   * разрешает root выводить окно на экран текущего пользователя (xhost)
 #     и перезапускает программу через sudo, передавая переменные экрана;
 #   * после выхода из программы отзывает разрешение xhost.
 #
-# Использование (положите скрипт рядом с proxy-scanner и masscan):
-#   ./proxy-scanner.sh                 # запуск от root (по умолчанию)
-#   ./proxy-scanner.sh --caps          # без root: права выдаются только masscan (setcap)
-#   ./proxy-scanner.sh --user          # обычный пользователь, без masscan-прав
-#   ./proxy-scanner.sh --no-install    # не устанавливать libpcap автоматически
-#   ./proxy-scanner.sh --renderer glow # остальные аргументы передаются программе
+# Использование (положите скрипт рядом с netlore и masscan):
+#   ./netlore.sh                 # запуск от root (по умолчанию)
+#   ./netlore.sh --caps          # без root: права выдаются только masscan (setcap)
+#   ./netlore.sh --user          # обычный пользователь, без masscan-прав
+#   ./netlore.sh --no-install    # не устанавливать libpcap автоматически
+#   ./netlore.sh --renderer glow # остальные аргументы передаются программе
 
 set -u
 
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-APP="$DIR/proxy-scanner"
+APP="$DIR/netlore"
 MASSCAN="$DIR/masscan"
 NOFILE=65535
 
@@ -37,9 +37,9 @@ for a in "$@"; do
     esac
 done
 
-say()  { printf '\033[1;36m[proxy-scanner]\033[0m %s\n' "$*" >&2; }
-warn() { printf '\033[1;33m[proxy-scanner]\033[0m %s\n' "$*" >&2; }
-die()  { printf '\033[1;31m[proxy-scanner]\033[0m %s\n' "$*" >&2; exit 1; }
+say()  { printf '\033[1;36m[netlore]\033[0m %s\n' "$*" >&2; }
+warn() { printf '\033[1;33m[netlore]\033[0m %s\n' "$*" >&2; }
+die()  { printf '\033[1;31m[netlore]\033[0m %s\n' "$*" >&2; exit 1; }
 
 [ -f "$APP" ] || die "не найден $APP — положите скрипт рядом с программой"
 [ -x "$APP" ] || chmod +x "$APP" 2>/dev/null || die "не удалось сделать $APP исполняемым"

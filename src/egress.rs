@@ -74,7 +74,7 @@ pub struct EgressItem {
     pub kind: EgressKind,
     pub target: String,
     pub status: EgressStatus,
-    /// Ответ получен именно от слушателя Proxy Scanner.
+    /// Ответ получен именно от слушателя Netlore.
     pub confirmed: bool,
     pub rtt_ms: Option<u32>,
     pub detail: String,
@@ -223,7 +223,7 @@ pub async fn check_http(host: &str, port: u16, timeout: Duration) -> EgressItem 
             .map_err(|_| "нет ответа".to_string())?
             .map_err(|e| e.to_string())?;
         let req = format!(
-            "GET / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: proxy-scanner\r\nConnection: close\r\n\r\n"
+            "GET / HTTP/1.1\r\nHost: {host}\r\nUser-Agent: netlore\r\nConnection: close\r\n\r\n"
         );
         s.write_all(req.as_bytes()).await.map_err(|e| e.to_string())?;
         let mut buf = vec![0u8; 8192];

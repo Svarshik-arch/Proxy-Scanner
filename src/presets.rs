@@ -11,7 +11,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-pub const FILE_NAME: &str = "proxy-scanner-presets.json";
+pub const FILE_NAME: &str = "netlore-presets.json";
 /// Общие пресеты, затрагивающие все инструменты.
 pub const ALL_TOOLS: &str = "*";
 
@@ -308,7 +308,7 @@ impl Store {
 
     pub fn save(&self) -> Result<(), String> {
         let file = File {
-            format: "proxy-scanner-presets".into(),
+            format: "netlore-presets".into(),
             presets: self.user.clone(),
         };
         let text = serde_json::to_string_pretty(&file).map_err(|e| e.to_string())?;
@@ -364,7 +364,7 @@ impl Store {
 
     pub fn export(&self, presets: &[Preset], path: &std::path::Path) -> Result<(), String> {
         let file = File {
-            format: "proxy-scanner-presets".into(),
+            format: "netlore-presets".into(),
             presets: presets.to_vec(),
         };
         std::fs::write(path, serde_json::to_string_pretty(&file).map_err(|e| e.to_string())?)

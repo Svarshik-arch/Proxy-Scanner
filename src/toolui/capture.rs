@@ -184,7 +184,7 @@ impl Panel {
             });
         });
         ui.add_space(6.0);
-        ui.weak("Объём — за всё время захвата, скорость — за последнюю секунду. Учитывается трафик, который видит этот интерфейс: свой, широковещательный, а на зеркальном порту (SPAN) — весь сегмент.");
+        super::tip(ui, "Объём — за всё время захвата, скорость — за последнюю секунду. Учитывается трафик, который видит этот интерфейс: свой, широковещательный, а на зеркальном порту (SPAN) — весь сегмент.");
     }
 
     fn start(&mut self, env: &Env) {
@@ -347,7 +347,7 @@ impl Panel {
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             ui.strong("Куда подключена машина (LLDP / CDP)");
             if s.neighbors.is_empty() {
-                ui.weak("нет объявлений (коммутатор не шлёт LLDP/CDP или они отфильтрованы)");
+                super::tip(ui, "нет объявлений (коммутатор не шлёт LLDP/CDP или они отфильтрованы)");
             }
             for n in &s.neighbors {
                 ui.horizontal_wrapped(|ui| {
@@ -370,7 +370,7 @@ impl Panel {
             ui.add_space(6.0);
             ui.strong("DHCP-серверы");
             if s.dhcp.is_empty() {
-                ui.weak("ответов DHCP не было — нажмите «Найти DHCP-серверы» во время захвата");
+                super::tip(ui, "ответов DHCP не было — нажмите «Найти DHCP-серверы» во время захвата");
             } else if s.dhcp.len() > 1 {
                 ui.colored_label(RED, format!("в сегменте {} DHCP-сервера — возможен посторонний", s.dhcp.len()));
             }
@@ -396,7 +396,7 @@ impl Panel {
             ui.add_space(6.0);
             ui.strong(format!("Широковещательные запросы имён ({})", s.name_queries.len()));
             if !s.name_queries.is_empty() {
-                ui.weak("LLMNR/NBT-NS можно перехватить и получить хеши паролей — их лучше отключить групповой политикой.");
+                super::tip(ui, "LLMNR/NBT-NS можно перехватить и получить хеши паролей — их лучше отключить групповой политикой.");
             }
             for (q, n) in s.name_queries.iter().take(200) {
                 ui.label(format!("{q} × {n}"));

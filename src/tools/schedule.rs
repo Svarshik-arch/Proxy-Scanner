@@ -2,8 +2,8 @@
 //! прогоном и отправить HTML-отчёт на почту.
 //!
 //! Запуск — заданием Планировщика Windows (ежедневно, еженедельно или каждые N часов,
-//! от имени SYSTEM) или таймером systemd; команда `proxy-scanner-cli scheduled`.
-//! Настройки — `proxy-scanner-schedule.json`, история — папка `proxy-scanner-history`
+//! от имени SYSTEM) или таймером systemd; команда `netlore-cli scheduled`.
+//! Настройки — `netlore-schedule.json`, история — папка `netlore-history`
 //! рядом с программой.
 
 use std::path::{Path, PathBuf};
@@ -13,8 +13,8 @@ use tokio_util::sync::CancellationToken;
 
 use super::Sink;
 
-pub const NAME: &str = "proxy-scanner-playbook";
-pub const CONFIG_FILE: &str = "proxy-scanner-schedule.json";
+pub const NAME: &str = "netlore-playbook";
+pub const CONFIG_FILE: &str = "netlore-schedule.json";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Every {
@@ -77,7 +77,7 @@ pub fn config_path() -> PathBuf {
 }
 
 pub fn history_dir() -> PathBuf {
-    exe_dir().join("proxy-scanner-history")
+    exe_dir().join("netlore-history")
 }
 
 pub fn load_config(path: &Path) -> Result<Config, String> {
@@ -222,7 +222,7 @@ pub async fn run_once(cfg: Config, store: crate::presets::Store, sink: Sink<Even
     );
     if !cfg.alerts.smtp.trim().is_empty() {
         let subject = format!(
-            "[Proxy Scanner] {name}: {}",
+            "[Netlore] {name}: {}",
             if prev.is_some() { format!("изменений {changes}") } else { "первый отчёт".into() }
         );
         match super::notify::send_html_mail(&cfg.alerts, &subject, &report).await {
@@ -266,11 +266,11 @@ pub fn systemd_units(cfg: &Config, cli: &Path, config: &Path) -> (String, String
     let (prog, a) = args(cli, config);
     let quoted: Vec<String> = std::iter::once(prog).chain(a).map(|x| format!("\"{}\"", x.replace('"', "\\\""))).collect();
     let service = format!(
-        "[Unit]\nDescription=Proxy Scanner: сценарий по расписанию\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=oneshot\nExecStart={}\n",
+        "[Unit]\nDescription=Netlore: сценарий по расписанию\nAfter=network-online.target\nWants=network-online.target\n\n[Service]\nType=oneshot\nExecStart={}\n",
         quoted.join(" ")
     );
     let timer = format!(
-        "[Unit]\nDescription=Proxy Scanner: расписание сценария ({})\n\n[Timer]\nOnCalendar={}\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n",
+        "[Unit]\nDescription=Netlore: расписание сценария ({})\n\n[Timer]\nOnCalendar={}\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n",
         cfg.describe(),
         on_calendar(cfg)
     );
@@ -297,7 +297,7 @@ pub fn task_xml(cfg: &Config, cli: &Path, config: &Path) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo><Description>Proxy Scanner: сценарий по расписанию ({})</Description></RegistrationInfo>
+  <RegistrationInfo><Description>Netlore: сценарий по расписанию ({})</Description></RegistrationInfo>
   <Triggers>{trigger}</Triggers>
   <Principals><Principal id="Author"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals>
   <Settings>
@@ -392,7 +392,7 @@ mod tests {
         c.every = Every::Hours;
         c.hours = 6;
         assert_eq!(on_calendar(&c), "*-*-* 00/6:00:00");
-        assert!(task_xml(&c, Path::new("C:\\ps\\proxy-scanner-cli.exe"), Path::new("C:\\ps\\s.json")).contains("PT6H"));
+        assert!(task_xml(&c, Path::new("C:\\ps\\netlore-cli.exe"), Path::new("C:\\ps\\s.json")).contains("PT6H"));
         c.every = Every::Week;
         c.weekday = 5;
         assert!(task_xml(&c, Path::new("cli"), Path::new("s.json")).contains("<Friday />"));

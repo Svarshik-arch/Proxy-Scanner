@@ -3,7 +3,7 @@
 //! * известные уязвимости — `data/cve.json` из репозитория проекта;
 //! * новая версия программы — последний выпуск на GitHub.
 //!
-//! Обновлённые базы лежат в папке `proxy-scanner-data` рядом с программой; без неё
+//! Обновлённые базы лежат в папке `netlore-data` рядом с программой; без неё
 //! работают встроенные. Сначала — напрямую, при неудаче — через системный прокси / PAC.
 //! В закрытом контуре автообновление выключается.
 
@@ -28,7 +28,7 @@ pub fn data_dir() -> PathBuf {
         .ok()
         .and_then(|p| p.parent().map(Path::to_path_buf))
         .unwrap_or_default()
-        .join("proxy-scanner-data")
+        .join("netlore-data")
 }
 
 /// Номер сборки этой программы (задаётся при сборке в CI).
@@ -163,7 +163,7 @@ async fn get(url: &str, limit_kb: usize, proxy: Option<&str>) -> Result<Vec<u8>,
         verify_tls: true,
         timeout_ms: 60_000,
         body_limit_kb: limit_kb,
-        user_agent: concat!("proxy-scanner/", env!("CARGO_PKG_VERSION"), " (+https://github.com/Svarshik-arch/Proxy-Scanner)").into(),
+        user_agent: concat!("netlore/", env!("CARGO_PKG_VERSION"), " (+https://github.com/Svarshik-arch/Proxy-Scanner)").into(),
         headers: "Accept: application/vnd.github+json, text/csv, */*".into(),
         ..Default::default()
     };

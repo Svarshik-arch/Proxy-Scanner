@@ -28,7 +28,7 @@ impl Default for Panel {
 impl Panel {
     pub fn settings_ui(&mut self, ui: &mut egui::Ui, env: &mut Env) {
         ui.label("Сертификаты, найденные в этой сессии: TLS-аудит, сервисы, аудит, LDAPS контроллеров, HTTP, прокси.");
-        ui.weak("Чтобы пополнить список — запустите TLS-аудит или сканер сервисов по нужным узлам.");
+        super::tip(ui, "Чтобы пополнить список — запустите TLS-аудит или сканер сервисов по нужным узлам.");
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             ui.label("Предупреждать за");

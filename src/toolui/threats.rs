@@ -7,8 +7,8 @@ use crate::tools::threats::{self, Level};
 pub fn settings_ui(cap: &mut super::capture::Panel, ui: &mut egui::Ui, env: &mut Env) {
     cap.listen_ui(ui, env);
     ui.add_space(6.0);
-    ui.weak("Слушается только служебный трафик: DHCP, ARP, IPv6 RA, ICMP Redirect, LLMNR/NBT-NS/mDNS, STP, LLDP/CDP. Чем дольше слушать, тем вернее вывод — достаточно 5–15 минут.");
-    ui.weak("Нужны права администратора и Npcap (Windows) или libpcap (Linux).");
+    super::tip(ui, "Слушается только служебный трафик: DHCP, ARP, IPv6 RA, ICMP Redirect, LLMNR/NBT-NS/mDNS, STP, LLDP/CDP. Чем дольше слушать, тем вернее вывод — достаточно 5–15 минут.");
+    super::tip(ui, "Нужны права администратора и Npcap (Windows) или libpcap (Linux).");
 }
 
 pub fn results_ui(cap: &super::capture::Panel, ui: &mut egui::Ui) {
